@@ -29,6 +29,7 @@ Integers are organized in a modular framework whose dimensions evolve over time.
 | [`research/evolving_modular_arithmetic_en.md`](research/evolving_modular_arithmetic_en.md) | Full research notebook (English) |
 | [`research/evolving_modular_arithmetic_fr.md`](research/evolving_modular_arithmetic_fr.md) | Full research notebook (French, original version) |
 | [`src/modular_research.py`](src/modular_research.py) | Python prototype: exact verification of the identities and a Möbius exploration |
+| [`results/EMA_VALIDATION_RESULTS.md`](results/EMA_VALIDATION_RESULTS.md) | Validation report (November 28, 2026): 2,381 computational checks, all passed, plus Möbius scan up to 10⁶ (English) |
 | [`CITATION.cff`](CITATION.cff) | Citation metadata |
 | [`LICENSE`](LICENSE) | CC BY 4.0 license text |
 
@@ -46,7 +47,7 @@ python src/modular_research.py verify --k 7
 python src/modular_research.py scan --limit 1000000 --epsilon 0.05
 ```
 
-Output is semicolon-separated, so you can import it into a spreadsheet or a notebook. The program's messages are in French. Section 11 of the notebooks explains the results and reproduces them in tables.
+Output is semicolon-separated, so you can import it into a spreadsheet or a notebook. The program's messages are in French. Section 11 of the notebooks explains the results and reproduces them in tables. The full output of a reference run (Python 3.13.5), with the scorecard and the SHA-256 of the script, is in [`results/EMA_VALIDATION_RESULTS.md`](results/EMA_VALIDATION_RESULTS.md).
 
 Note: `verify --k 8` runs through 9,699,690 integers and can take a long time.
 
@@ -89,6 +90,7 @@ Les entiers sont organisés dans un référentiel modulaire dont les dimensions 
 | [`research/evolving_modular_arithmetic_fr.md`](research/evolving_modular_arithmetic_fr.md) | Cahier de recherche complet (français, version originale) |
 | [`research/evolving_modular_arithmetic_en.md`](research/evolving_modular_arithmetic_en.md) | Cahier de recherche complet (anglais) |
 | [`src/modular_research.py`](src/modular_research.py) | Prototype Python : vérification exacte des identités et exploration de Möbius |
+| [`results/EMA_VALIDATION_RESULTS.md`](results/EMA_VALIDATION_RESULTS.md) | Rapport de validation (28 novembre 2026) : 2 381 vérifications calculatoires, toutes réussies, et exploration de Möbius jusqu'à 10⁶ (en anglais) |
 | [`CITATION.cff`](CITATION.cff) | Métadonnées de citation |
 | [`LICENSE`](LICENSE) | Texte de la licence CC BY 4.0 |
 
@@ -106,7 +108,7 @@ python src/modular_research.py verify --k 7
 python src/modular_research.py scan --limit 1000000 --epsilon 0.05
 ```
 
-Les résultats sont séparés par des points-virgules et s'importent facilement dans un tableur ou un notebook. La section 11 des cahiers explique les résultats et les reproduit sous forme de tableaux.
+Les résultats sont séparés par des points-virgules et s'importent facilement dans un tableur ou un notebook. La section 11 des cahiers explique les résultats et les reproduit sous forme de tableaux. La sortie complète d'une exécution de référence (Python 3.13.5), avec le tableau de vérification et l'empreinte SHA-256 du script, se trouve dans [`results/EMA_VALIDATION_RESULTS.md`](results/EMA_VALIDATION_RESULTS.md).
 
 Remarque : `verify --k 8` parcourt 9 699 690 entiers et peut être long.
 
