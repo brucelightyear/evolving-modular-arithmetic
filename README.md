@@ -31,7 +31,7 @@ Integers are organized in a modular framework whose dimensions evolve over time.
 | [`src/modular_research.py`](src/modular_research.py) | Python prototype: exact verification of the identities and a Möbius exploration |
 | [`hypothesis/ema_research_hypotheses_en.md`](hypothesis/ema_research_hypotheses_en.md) | Research hypotheses H1–H4: statements, verification protocols, validation/refutation criteria and current status (English) |
 | [`hypothesis/ema_research_hypotheses_fr.md`](hypothesis/ema_research_hypotheses_fr.md) | Research hypotheses H1–H4 (French) |
-| [`results/ema_validation_results.md`](results/ema_validation_results.md) | Validation report (November 28, 2026): 2,381 computational checks, all passed, plus Möbius scan up to 10⁶ (English) |
+| [`results/ema_validation_results_en.md`](results/ema_validation_results_en.md) | Validation report (November 28, 2026): 2,381 computational checks, all passed, plus Möbius scan up to 10⁶ (English) |
 | [`CITATION.cff`](CITATION.cff) | Citation metadata |
 | [`LICENSE`](LICENSE) | CC BY 4.0 license text |
 
@@ -49,7 +49,7 @@ python src/modular_research.py verify --k 7
 python src/modular_research.py scan --limit 1000000 --epsilon 0.05
 ```
 
-Output is semicolon-separated, so you can import it into a spreadsheet or a notebook. The program's messages are in French. Section 11 of the notebooks explains the results and reproduces them in tables. The full output of a reference run (Python 3.13.5), with the scorecard and the SHA-256 of the script, is in [`results/ema_validation_results.md`](results/ema_validation_results.md).
+Output is semicolon-separated, so you can import it into a spreadsheet or a notebook. The program's messages are in French. Section 11 of the notebooks explains the results and reproduces them in tables. The full output of a reference run (Python 3.13.5), with the scorecard and the SHA-256 of the script, is in [`results/ema_validation_results_en.md`](results/ema_validation_results_en.md).
 
 Note: `verify --k 8` runs through 9,699,690 integers and can take a long time.
 
@@ -94,7 +94,7 @@ Les entiers sont organisés dans un référentiel modulaire dont les dimensions 
 | [`src/modular_research.py`](src/modular_research.py) | Prototype Python : vérification exacte des identités et exploration de Möbius |
 | [`hypothesis/ema_research_hypotheses_fr.md`](hypothesis/ema_research_hypotheses_fr.md) | Hypothèses de recherche H1 à H4 : énoncés, protocoles de vérification, critères de validation ou de réfutation et statut actuel (français) |
 | [`hypothesis/ema_research_hypotheses_en.md`](hypothesis/ema_research_hypotheses_en.md) | Hypothèses de recherche H1 à H4 (anglais) |
-| [`results/ema_validation_results.md`](results/ema_validation_results.md) | Rapport de validation (28 novembre 2026) : 2 381 vérifications calculatoires, toutes réussies, et exploration de Möbius jusqu'à 10⁶ (en anglais) |
+| [`results/ema_validation_results_en.md`](results/ema_validation_results_en.md) | Rapport de validation (28 novembre 2026) : 2 381 vérifications calculatoires, toutes réussies, et exploration de Möbius jusqu'à 10⁶ (en anglais) |
 | [`CITATION.cff`](CITATION.cff) | Métadonnées de citation |
 | [`LICENSE`](LICENSE) | Texte de la licence CC BY 4.0 |
 
@@ -112,7 +112,7 @@ python src/modular_research.py verify --k 7
 python src/modular_research.py scan --limit 1000000 --epsilon 0.05
 ```
 
-Les résultats sont séparés par des points-virgules et s'importent facilement dans un tableur ou un notebook. La section 11 des cahiers explique les résultats et les reproduit sous forme de tableaux. La sortie complète d'une exécution de référence (Python 3.13.5), avec le tableau de vérification et l'empreinte SHA-256 du script, se trouve dans [`results/ema_validation_results.md`](results/ema_validation_results.md).
+Les résultats sont séparés par des points-virgules et s'importent facilement dans un tableur ou un notebook. La section 11 des cahiers explique les résultats et les reproduit sous forme de tableaux. La sortie complète d'une exécution de référence (Python 3.13.5), avec le tableau de vérification et l'empreinte SHA-256 du script, se trouve dans [`results/ema_validation_results_en.md`](results/ema_validation_results_en.md).
 
 Remarque : `verify --k 8` parcourt 9 699 690 entiers et peut être long.
 
