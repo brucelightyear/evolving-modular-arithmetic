@@ -615,11 +615,11 @@ Le lien analytique est $\sum_{n\ge1}\mu(n)n^{-s}=1/\zeta(s)$ pour $\mathrm{Re}(s
 
 ### 11.1 Le prototype Python
 
-Le fichier compagnon `modular_research.py` est un laboratoire expérimental autonome, compatible avec Python 3.10 et les versions ultérieures, sans dépendances externes. Il fournit deux commandes :
+Le fichier compagnon `src/modular_research.py` est un laboratoire expérimental autonome, compatible avec Python 3.10 et les versions ultérieures, sans dépendances externes. Il fournit deux commandes :
 
 ```bash
-python modular_research.py verify --k 7
-python modular_research.py scan --limit 1000000 --epsilon 0.05
+python src/modular_research.py verify --k 7
+python src/modular_research.py scan --limit 1000000 --epsilon 0.05
 ```
 
 La première commande vérifie les identités modulaires. La seconde construit un crible, calcule les signatures de Möbius et mesure la somme cumulative $M(x)$. Les commandes produisent des résultats séparés par des points-virgules, faciles à importer dans un tableur ou à exploiter dans un notebook.
@@ -801,17 +801,20 @@ Le calcul sur GPU pourra être étudié pour les tâches réellement parallélis
 ### 13.3 Structure proposée du dépôt
 
 ```text
-modular-prime-research/
+evolving-modular-arithmetic/
 ├── README.md
-├── docs/
-│   └── approche_modulaire_riemann.md
-├── modular_research.py          # Prototype existant
-├── src/                         # Modules futurs
-│   ├── arithmetic/
+├── CITATION.cff
+├── LICENSE
+├── research/
+│   ├── evolving_modular_arithmetic_en.md
+│   └── evolving_modular_arithmetic_fr.md
+├── src/
+│   ├── modular_research.py      # Prototype existant
+│   ├── arithmetic/              # Modules futurs
 │   ├── modular/
 │   ├── spectral/
 │   └── conjectures/
-├── experiments/
+├── experiments/                 # Proposé à partir d’ici
 │   ├── EXP-001-periods/
 │   ├── EXP-002-local-covariance/
 │   ├── EXP-003-mobius/
@@ -822,7 +825,7 @@ modular-prime-research/
 └── references/
 ```
 
-Cette structure est une proposition, pas un dépôt déjà réalisé. Le prototype Python et le présent document sont les seuls livrables dont l'existence et l'exécution ont été vérifiées pour ce cahier.
+Seuls `README.md`, `CITATION.cff`, `LICENSE`, le dossier `research/` et `src/modular_research.py` existent aujourd'hui ; le reste de cette structure est une proposition, pas un dépôt déjà réalisé. Le prototype Python et le présent document sont les seuls livrables dont l'existence et l'exécution ont été vérifiées pour ce cahier.
 
 ### 13.4 Formalisation et prévention des fausses preuves
 

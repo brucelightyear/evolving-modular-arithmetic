@@ -1,13 +1,125 @@
-# Evolving Modular Arithmetic - Rethinking the Representation of Integers
+# Evolving Modular Arithmetic — Rethinking the Representation of Integers
 
-An exploratory research project investigating prime number distribution through evolving modular representations, composite number structures, residue correlations, and spectral analysis, with applications to the Riemann hypothesis.
+[![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 
-## License & Attribution
+**[English](#english)** · **[Français](#français)**
 
-This repository and all of its contents are licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org).
+---
 
-### How to cite this work
-If you reuse, modify, or distribute any part of this repository, you must:
-1. **Give appropriate credit:** Mention **Francis Couture** and provide a link to this repository (`https://github.com/brucelightyear/evolving-modular-arithmetic`).
-2. **Provide a link to the license:** Include a link to the [CC BY 4.0 License](https://creativecommons.org).
-3. **Indicate if changes were made:** Clearly state if you modified the original material.
+## English
+
+### Overview
+
+An exploratory research project that studies the distribution of prime numbers by reversing the usual perspective: instead of looking at the primes directly, it first studies the composite numbers and then the gaps that their structures leave unoccupied.
+
+Integers are organized in a modular framework whose dimensions evolve over time. Each prime defines a cyclic dimension. Its multiples occupy the positions where that coordinate is zero. A new dimension appears at the first position greater than 1 that no existing dimension occupies, so the framework builds itself recursively. The approach covers:
+
+- a reformulation of the sieve of Eratosthenes and the Chinese remainder theorem;
+- an exact counting formula and a modular correction term;
+- a covariance law for division remainders and a closed-form variance over a full primorial period;
+- an interpretation of primes as scaling operators, linked to the zeta function through the Mellin transform;
+- two research directions related to the Riemann hypothesis: modular counting errors, and cancellation of Möbius function signatures.
+
+> **Status:** working document, version 1.0 (November 27, 2026), not peer-reviewed. It does **not** claim a proof of the Riemann hypothesis, and it does not claim priority for the classical results it discusses. The Python prototype checks identities over finite domains only. Those checks do not prove any asymptotic bound.
+
+### Repository contents
+
+| Path | Description |
+| --- | --- |
+| [`research/evolving_modular_arithmetic_en.md`](research/evolving_modular_arithmetic_en.md) | Full research notebook (English) |
+| [`research/evolving_modular_arithmetic_fr.md`](research/evolving_modular_arithmetic_fr.md) | Full research notebook (French, original version) |
+| [`src/modular_research.py`](src/modular_research.py) | Python prototype: exact verification of the identities and a Möbius exploration |
+| [`CITATION.cff`](CITATION.cff) | Citation metadata |
+| [`LICENSE`](LICENSE) | CC BY 4.0 license text |
+
+The two notebooks have the same content and the same 18-section structure. Mathematical notation uses LaTeX (`$…$`), which GitHub renders.
+
+### Running the prototype
+
+You need Python 3.10 or later. The prototype uses only the standard library, so there is nothing to install.
+
+```bash
+# Exact verification of the modular identities over complete primorial periods (k = 1..8, default 7)
+python src/modular_research.py verify --k 7
+
+# Sieve, Möbius signatures and the cumulative sum M(x) up to a limit
+python src/modular_research.py scan --limit 1000000 --epsilon 0.05
+```
+
+Output is semicolon-separated, so you can import it into a spreadsheet or a notebook. The program's messages are in French. Section 11 of the notebooks explains the results and reproduces them in tables.
+
+Note: `verify --k 8` runs through 9,699,690 integers and can take a long time.
+
+### License and attribution
+
+This repository and all of its contents are licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). See [`LICENSE`](LICENSE).
+
+If you reuse, modify or distribute any part of this repository, you must:
+
+1. **Give appropriate credit:** mention **Francis Couture** and link to this repository (<https://github.com/brucelightyear/evolving-modular-arithmetic>).
+2. **Link to the license:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+3. **Indicate if changes were made.**
+
+On GitHub, the **"Cite this repository"** button produces a citation from [`CITATION.cff`](CITATION.cff):
+
+> Couture, F. (2026). *Evolving Modular Arithmetic* (Version 1.0.0). <https://github.com/brucelightyear/evolving-modular-arithmetic>
+
+---
+
+## Français
+
+### Présentation
+
+Projet de recherche exploratoire sur la distribution des nombres premiers, qui renverse la perspective habituelle : plutôt que d'étudier directement les nombres premiers, on étudie d'abord les nombres composés, puis les espaces que leurs structures laissent inoccupés.
+
+Les entiers sont organisés dans un référentiel modulaire dont les dimensions évoluent. Chaque nombre premier définit une dimension cyclique. Ses multiples occupent les positions où cette coordonnée est nulle. Une nouvelle dimension apparaît à la première position supérieure à 1 qu'aucune dimension existante n'occupe : le référentiel se construit donc récursivement. L'approche couvre :
+
+- une reformulation du crible d'Ératosthène et du théorème chinois des restes ;
+- une formule de comptage exacte et un terme correctif modulaire ;
+- une loi de covariance des restes de division et une variance exacte sur une période primorielle complète ;
+- une interprétation des nombres premiers comme opérateurs de changement d'échelle, reliée à la fonction zêta par la transformation de Mellin ;
+- deux pistes de recherche liées à l'hypothèse de Riemann : les erreurs de comptage modulaire et la compensation des signatures de la fonction de Möbius.
+
+> **Statut :** document de travail, version 1.0 (27 novembre 2026), non évalué par les pairs. Il ne présente **pas** de preuve de l'hypothèse de Riemann et ne revendique pas l'antériorité des résultats classiques qu'il expose. Le prototype Python vérifie des identités sur des domaines finis seulement. Ces vérifications ne prouvent aucune borne asymptotique.
+
+### Contenu du dépôt
+
+| Chemin | Description |
+| --- | --- |
+| [`research/evolving_modular_arithmetic_fr.md`](research/evolving_modular_arithmetic_fr.md) | Cahier de recherche complet (français, version originale) |
+| [`research/evolving_modular_arithmetic_en.md`](research/evolving_modular_arithmetic_en.md) | Cahier de recherche complet (anglais) |
+| [`src/modular_research.py`](src/modular_research.py) | Prototype Python : vérification exacte des identités et exploration de Möbius |
+| [`CITATION.cff`](CITATION.cff) | Métadonnées de citation |
+| [`LICENSE`](LICENSE) | Texte de la licence CC BY 4.0 |
+
+Les deux cahiers ont le même contenu et la même structure en 18 sections. La notation mathématique utilise LaTeX (`$…$`), que GitHub affiche correctement.
+
+### Exécuter le prototype
+
+Il faut Python 3.10 ou une version ultérieure. Le prototype n'utilise que la bibliothèque standard : il n'y a rien à installer.
+
+```bash
+# Vérification exacte des identités modulaires sur des périodes primorielles complètes (k = 1..8, 7 par défaut)
+python src/modular_research.py verify --k 7
+
+# Crible, signatures de Möbius et somme cumulée M(x) jusqu'à une limite
+python src/modular_research.py scan --limit 1000000 --epsilon 0.05
+```
+
+Les résultats sont séparés par des points-virgules et s'importent facilement dans un tableur ou un notebook. La section 11 des cahiers explique les résultats et les reproduit sous forme de tableaux.
+
+Remarque : `verify --k 8` parcourt 9 699 690 entiers et peut être long.
+
+### Licence et attribution
+
+Ce dépôt et l'ensemble de son contenu sont placés sous la licence [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.fr). Voir [`LICENSE`](LICENSE).
+
+Si vous réutilisez, modifiez ou diffusez une partie de ce dépôt, vous devez :
+
+1. **Créditer l'auteur :** mentionner **Francis Couture** et fournir un lien vers ce dépôt (<https://github.com/brucelightyear/evolving-modular-arithmetic>).
+2. **Indiquer la licence :** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr).
+3. **Signaler toute modification apportée.**
+
+Sur GitHub, le bouton **« Cite this repository »** produit une citation à partir de [`CITATION.cff`](CITATION.cff) :
+
+> Couture, F. (2026). *Evolving Modular Arithmetic* (Version 1.0.0). <https://github.com/brucelightyear/evolving-modular-arithmetic>
