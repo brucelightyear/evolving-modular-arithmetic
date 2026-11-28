@@ -29,6 +29,7 @@ Integers are organized in a modular framework whose dimensions evolve over time.
 | [`research/evolving_modular_arithmetic_en.md`](research/evolving_modular_arithmetic_en.md) | Full research notebook (English) |
 | [`research/evolving_modular_arithmetic_fr.md`](research/evolving_modular_arithmetic_fr.md) | Full research notebook (French, original version) |
 | [`src/modular_research.py`](src/modular_research.py) | Python prototype: exact verification of the identities and a Möbius exploration |
+| [`hypothesis/EMA_HYPOTHESES_RECHERCHE.md`](hypothesis/EMA_HYPOTHESES_RECHERCHE.md) | Research hypotheses H1–H4: statements, verification protocols, validation/refutation criteria and current status (French) |
 | [`results/EMA_VALIDATION_RESULTS.md`](results/EMA_VALIDATION_RESULTS.md) | Validation report (November 28, 2026): 2,381 computational checks, all passed, plus Möbius scan up to 10⁶ (English) |
 | [`CITATION.cff`](CITATION.cff) | Citation metadata |
 | [`LICENSE`](LICENSE) | CC BY 4.0 license text |
@@ -90,6 +91,7 @@ Les entiers sont organisés dans un référentiel modulaire dont les dimensions 
 | [`research/evolving_modular_arithmetic_fr.md`](research/evolving_modular_arithmetic_fr.md) | Cahier de recherche complet (français, version originale) |
 | [`research/evolving_modular_arithmetic_en.md`](research/evolving_modular_arithmetic_en.md) | Cahier de recherche complet (anglais) |
 | [`src/modular_research.py`](src/modular_research.py) | Prototype Python : vérification exacte des identités et exploration de Möbius |
+| [`hypothesis/EMA_HYPOTHESES_RECHERCHE.md`](hypothesis/EMA_HYPOTHESES_RECHERCHE.md) | Hypothèses de recherche H1 à H4 : énoncés, protocoles de vérification, critères de validation ou de réfutation et statut actuel (en français) |
 | [`results/EMA_VALIDATION_RESULTS.md`](results/EMA_VALIDATION_RESULTS.md) | Rapport de validation (28 novembre 2026) : 2 381 vérifications calculatoires, toutes réussies, et exploration de Möbius jusqu'à 10⁶ (en anglais) |
 | [`CITATION.cff`](CITATION.cff) | Métadonnées de citation |
 | [`LICENSE`](LICENSE) | Texte de la licence CC BY 4.0 |
