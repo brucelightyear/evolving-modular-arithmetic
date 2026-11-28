@@ -110,9 +110,9 @@ $$\pi(x)\sim\frac{x}{\log x}.$$
 
 Le symbole $\sim$ signifie que le rapport des deux quantités tend vers 1. Dans ce document, $\log$ désigne toujours le logarithme naturel. Une approximation plus fine est l'intégrale logarithmique, que nous définissons ici par :
 
-$$\operatorname{Li}(x)=\int_2^x\frac{dt}{\log t}.$$
+$$\mathrm{Li}(x)=\int_2^x\frac{dt}{\log t}.$$
 
-Cette convention diffère de certaines définitions de $\operatorname{li}(x)$ par une constante sans incidence sur les bornes asymptotiques.
+Cette convention diffère de certaines définitions de $\mathrm{li}(x)$ par une constante sans incidence sur les bornes asymptotiques.
 
 | Limite $x$ | Nombre exact $\pi(x)$ | Approximation $x/\log x$ (arrondie) |
 |---:|---:|---:|
@@ -134,7 +134,7 @@ La seconde égalité est le produit d'Euler. Elle établit un lien direct entre 
 
 L'hypothèse de Riemann (HR) affirme que tous ses zéros non triviaux ont une partie réelle égale à $1/2$ :
 
-$$\zeta(s)=0,\quad s\text{ non trivial}\quad\Longrightarrow\quad \operatorname{Re}(s)=\tfrac12.$$
+$$\zeta(s)=0,\quad s\text{ non trivial}\quad\Longrightarrow\quad \mathrm{Re}(s)=\tfrac12.$$
 
 Les zéros triviaux sont les entiers négatifs pairs. Pour comprendre le rôle des autres zéros, on peut les comparer, avec prudence, à des composantes oscillatoires d'un signal. Une formule explicite pour le comptage pondéré des premiers fait effectivement intervenir des termes de la forme $x^\rho/\rho$, où $\rho$ est un zéro non trivial. Sa partie réelle détermine une échelle d'amplitude.
 
@@ -142,7 +142,7 @@ Les zéros triviaux sont les entiers négatifs pairs. Pour comprendre le rôle d
 
 Un théorème classique associé à von Koch donne l'équivalence suivante :
 
-$$\boxed{\mathrm{HR}\iff\pi(x)=\operatorname{Li}(x)+O(\sqrt{x}\log x).}$$
+$$\boxed{\mathrm{HR}\iff\pi(x)=\mathrm{Li}(x)+O(\sqrt{x}\log x).}$$
 
 La notation $O(g(x))$ signifie que la valeur absolue de l'erreur est bornée par une constante multipliée par $g(x)$, pour tout $x$ suffisamment grand. Ce n'est pas une affirmation de régularité des écarts individuels entre deux premiers.
 
@@ -292,7 +292,7 @@ Ce produit d'anneaux, dont les facteurs ont des caractéristiques différentes, 
 
 Définissons :
 
-$$S_k=\{n\in\mathbb N^*: \gcd(n,P_k)=1\}.$$
+$$S_k=\lbrace n\in\mathbb N^*: \gcd(n,P_k)=1\rbrace.$$
 
 Le plus grand commun diviseur, noté $\gcd$, vaut 1 si deux nombres n'ont aucun facteur premier commun. Un entier est libre si et seulement si toutes ses coordonnées modulo les premiers actifs sont non nulles.
 
@@ -328,7 +328,7 @@ Exemple : les résidus libres modulo 6 sont 1 et 5. Leur réplication sur cinq b
 
 **Proposition 3.** Si les dimensions actives sont les $k$ premiers nombres premiers, alors :
 
-$$p_{k+1}=\min(S_k\setminus\{1\}).$$
+$$p_{k+1}=\min(S_k\setminus\lbrace1\rbrace).$$
 
 **Démonstration.** Soit $q$ le plus petit entier libre supérieur à 1. S'il était composé, on pourrait l'écrire $q=ab$, avec $1<a,b<q$. Puisque $q$ est premier avec $P_k$, ses facteurs $a$ et $b$ le sont aussi. L'entier $a$ serait donc une position libre supérieure à 1 et strictement inférieure à $q$, contradiction. Ainsi $q$ est premier. Aucun premier déjà introduit n'appartient à $S_k$ ; tout autre premier y appartient. Le minimum est donc le prochain premier. CQFD.
 
@@ -376,7 +376,7 @@ Exemple : pour $x=100$, les dimensions nécessaires sont 2, 3, 5 et 7. Il reste 
 
 ### 6.4 Le terme correctif modulaire
 
-La partie fractionnaire d'un réel $t$ est $\{t\}=t-\lfloor t\rfloor$. Pour un entier $x$ et un entier positif $d$, on a $\{x/d\}=(x\bmod d)/d$.
+La partie fractionnaire d'un réel $t$ est $\lbrace t\rbrace=t-\lfloor t\rfloor$. Pour un entier $x$ et un entier positif $d$, on a $\lbrace x/d\rbrace=(x\bmod d)/d$.
 
 En remplaçant les parties entières dans la proposition 4 :
 
@@ -384,7 +384,7 @@ $$C_k(x)=xD_k-R_k(x),$$
 
 avec
 
-$$\boxed{R_k(x)=\sum_{d\mid P_k}\mu(d)\left\{\frac{x}{d}\right\}.}$$
+$$\boxed{R_k(x)=\sum_{d\mid P_k}\mu(d)\left\lbrace\frac{x}{d}\right\rbrace.}$$
 
 Pour un entier $x$, c'est exactement une somme alternée de restes normalisés :
 
@@ -396,7 +396,7 @@ $$\boxed{\pi(x)=k-1+xD_k-R_k(x).}$$
 
 L'équation est exacte, pas une approximation. L'hypothèse de Riemann est donc équivalente à la borne suivante :
 
-$$\left|k-1+xD_k-R_k(x)-\operatorname{Li}(x)\right|\le B\sqrt{x}\log x$$
+$$\left|k-1+xD_k-R_k(x)-\mathrm{Li}(x)\right|\le B\sqrt{x}\log x$$
 
 pour une constante $B$ indépendante de $x$, à partir d'un certain seuil. Cette reformulation ne prouve pas la borne : elle donne une cible précise pour l'analyse des restes.
 
@@ -412,7 +412,7 @@ Pour deux diviseurs positifs $a$ et $b$ de $P_k$, posons $U_a=(X\bmod a)/a$ et $
 
 **Proposition 6.**
 
-$$\boxed{\operatorname{Cov}(U_a,U_b)=\frac{\gcd(a,b)^2-1}{12ab}.}$$
+$$\boxed{\mathrm{Cov}(U_a,U_b)=\frac{\gcd(a,b)^2-1}{12ab}.}$$
 
 **Démonstration.** Soit $g=\gcd(a,b)$ et $T=X\bmod g$. Conditionnellement à $T=t$, écrivons :
 
@@ -420,9 +420,9 @@ $$X\bmod a=t+gI,\qquad X\bmod b=t+gJ.$$
 
 Les variables $I$ et $J$ sont uniformes et indépendantes sur des ensembles de cardinalités $a/g$ et $b/g$ : ces deux modules sont premiers entre eux, et l'échantillonnage couvre un nombre entier de périodes communes. La covariance conditionnelle est donc nulle. Les espérances conditionnelles de $U_a$ et $U_b$ varient respectivement comme $t/a$ et $t/b$, à des constantes près. Par la loi de covariance totale :
 
-$$\operatorname{Cov}(U_a,U_b)=\frac{\operatorname{Var}(T)}{ab}.$$
+$$\mathrm{Cov}(U_a,U_b)=\frac{\mathrm{Var}(T)}{ab}.$$
 
-La variance d'une variable uniforme sur $\{0,\ldots,g-1\}$ vaut $(g^2-1)/12$, ce qui donne le résultat. CQFD.
+La variance d'une variable uniforme sur $\lbrace0,\ldots,g-1\rbrace$ vaut $(g^2-1)/12$, ce qui donne le résultat. CQFD.
 
 Exemple : les restes modulo 2 et 3 sont indépendants sur une période de 6. Les restes modulo 6 et 10 partagent une composante de parité et leur covariance normalisée vaut $(4-1)/(12\times6\times10)=1/240$.
 
@@ -441,11 +441,11 @@ En effet, la première somme vaut $(1-1)^k=0$, et la seconde vaut $D_k$. Le cas 
 
 **Proposition 7.** Pour $k\ge1$ :
 
-$$\boxed{\operatorname{Var}(R_k(X))=\frac{2^kD_k-D_k^2}{12}.}$$
+$$\boxed{\mathrm{Var}(R_k(X))=\frac{2^kD_k-D_k^2}{12}.}$$
 
 **Démonstration.** Par bilinéarité de la covariance et proposition 6 :
 
-$$12\operatorname{Var}(R_k)=\sum_{a,b\mid P_k}\mu(a)\mu(b)\frac{\gcd(a,b)^2}{ab}-D_k^2.$$
+$$12\mathrm{Var}(R_k)=\sum_{a,b\mid P_k}\mu(a)\mu(b)\frac{\gcd(a,b)^2}{ab}-D_k^2.$$
 
 Le primoriel étant sans facteur carré, la double somme se factorise premier par premier. Pour chaque $p$, les quatre possibilités de présence dans $a$ et $b$ contribuent respectivement $1,-1/p,-1/p,1$. La somme locale est donc $2(1-1/p)$. Le produit de ces sommes vaut $2^kD_k$. CQFD.
 
@@ -473,7 +473,7 @@ Les diviseurs de $P_{k+1}=qP_k$ se séparent en anciens diviseurs $d$ et nouveau
 
 $$\boxed{R_{k+1}(x)=R_k(x)-R_k(x/q).}$$
 
-Avec $R_0(x)=\{x\}$, cette relation décrit l'ensemble de la construction. De même, $C_{k+1}(x)=C_k(x)-C_k(x/q)$ : les multiples de $q$ encore libres correspondent aux anciens survivants inférieurs à $x/q$.
+Avec $R_0(x)=\lbrace x\rbrace$, cette relation décrit l'ensemble de la construction. De même, $C_{k+1}(x)=C_k(x)-C_k(x/q)$ : les multiples de $q$ encore libres correspondent aux anciens survivants inférieurs à $x/q$.
 
 **Interprétation.** À chaque étape, on soustrait une version dilatée sur l'axe horizontal de la fonction précédente. Le référentiel devient un système dynamique de changements d'échelle successifs.
 
@@ -481,7 +481,7 @@ Avec $R_0(x)=\{x\}$, cette relation décrit l'ensemble de la construction. De m�
 
 Posons $T_pf(x)=f(x/p)$ et notons $I$ l'opérateur identité. Alors :
 
-$$R_k(x)=\left[\prod_{j=1}^k(I-T_{p_j})\right]f(x),\qquad f(x)=\{x\}.$$
+$$R_k(x)=\left[\prod_{j=1}^k(I-T_{p_j})\right]f(x),\qquad f(x)=\lbrace x\rbrace.$$
 
 Ces opérateurs commutent. Dans la coordonnée logarithmique $t=\log x$, le changement d'échelle devient une translation de $\log p$.
 
@@ -503,17 +503,17 @@ L'incommensurabilité ne prouve pas que les interférences se compensent uniform
 
 ### 8.4 Un lien avec la fonction zêta, par transformation de Mellin
 
-La transformation de Mellin est l'analogue d'une analyse fréquentielle adaptée aux changements d'échelle. Pour $0<\operatorname{Re}(s)<1$, l'intégrale classique suivante converge :
+La transformation de Mellin est l'analogue d'une analyse fréquentielle adaptée aux changements d'échelle. Pour $0<\mathrm{Re}(s)<1$, l'intégrale classique suivante converge :
 
-$$\int_0^\infty \{x\}x^{-s-1}\,dx=-\frac{\zeta(s)}s.$$
+$$\int_0^\infty \lbrace x\rbrace x^{-s-1}\,dx=-\frac{\zeta(s)}s.$$
 
-Elle s'obtient en écrivant la partie fractionnaire comme $x-\lfloor x\rfloor$, en intégrant sur les intervalles entre entiers et en prolongeant l'identité usuelle de zêta. La convergence découle de $\{x\}=x$ près de zéro et de $0\le\{x\}<1$ à l'infini.
+Elle s'obtient en écrivant la partie fractionnaire comme $x-\lfloor x\rfloor$, en intégrant sur les intervalles entre entiers et en prolongeant l'identité usuelle de zêta. La convergence découle de $\lbrace x\rbrace=x$ près de zéro et de $0\le\lbrace x\rbrace<1$ à l'infini.
 
 Un changement de variable dans chaque terme de la somme finie de $R_k$ donne alors :
 
 $$\int_0^\infty R_k(x)x^{-s-1}\,dx=-\frac{\zeta(s)}s\prod_{j=1}^k(1-p_j^{-s}).$$
 
-Pour une dimension finie, les facteurs supplémentaires ne s'annulent pas dans la bande $0<\operatorname{Re}(s)<1$. Les zéros de cette transformée dans la bande sont donc exactement ceux de zêta. Cette identité établit un lien structurel précis avec le problème initial, mais ne localise pas ces zéros. Passer à un produit infini dans cette bande demanderait une justification supplémentaire ; la convergence du produit d'Euler usuel n'y est pas garantie.
+Pour une dimension finie, les facteurs supplémentaires ne s'annulent pas dans la bande $0<\mathrm{Re}(s)<1$. Les zéros de cette transformée dans la bande sont donc exactement ceux de zêta. Cette identité établit un lien structurel précis avec le problème initial, mais ne localise pas ces zéros. Passer à un produit infini dans cette bande demanderait une justification supplémentaire ; la convergence du produit d'Euler usuel n'y est pas garantie.
 
 ---
 
@@ -545,9 +545,9 @@ Le coefficient vaut environ 0,122919. Le terme correctif contient donc une compo
 
 Il serait faux de chercher à démontrer que $R_k(x)$ lui-même est d'ordre racine carrée pour ce choix de $k$. Le terme à contrôler est le résidu **après** correction du biais :
 
-$$E(x)=R_k(x)-[k-1+xD_k-\operatorname{Li}(x)].$$
+$$E(x)=R_k(x)-[k-1+xD_k-\mathrm{Li}(x)].$$
 
-Par construction, $E(x)=\operatorname{Li}(x)-\pi(x)$. Il s'agit exactement de l'erreur que l'on souhaite borner. Cette identité définit une cible, mais ne constitue pas une méthode indépendante pour la contrôler.
+Par construction, $E(x)=\mathrm{Li}(x)-\pi(x)$. Il s'agit exactement de l'erreur que l'on souhaite borner. Cette identité définit une cible, mais ne constitue pas une méthode indépendante pour la contrôler.
 
 ### 9.3 Limites des estimations naïves
 
@@ -607,7 +607,7 @@ Autrement dit, pour tout $\varepsilon>0$, il doit exister une constante $B_\vare
 
 Cette formulation ne demande pas de compter directement les nombres premiers. Elle permet d'étudier la compensation des contributions de tous les entiers, ce qui est particulièrement fidèle à l'intuition de départ.
 
-Le lien analytique est $\sum_{n\ge1}\mu(n)n^{-s}=1/\zeta(s)$ pour $\operatorname{Re}(s)>1$. La sommation partielle montre qu'une borne sur $M$ de l'ordre $x^{1/2+\varepsilon}$ pour tout epsilon permettrait de prolonger cette série à $\operatorname{Re}(s)>1/2$ ; l'identité avec le réciproque de zêta exclurait alors des zéros dans ce demi-plan. La symétrie de l'équation fonctionnelle donne l'autre moitié de la bande. La réciproque est le résultat classique de Littlewood ; elle n'est pas redémontrée ici.
+Le lien analytique est $\sum_{n\ge1}\mu(n)n^{-s}=1/\zeta(s)$ pour $\mathrm{Re}(s)>1$. La sommation partielle montre qu'une borne sur $M$ de l'ordre $x^{1/2+\varepsilon}$ pour tout epsilon permettrait de prolonger cette série à $\mathrm{Re}(s)>1/2$ ; l'identité avec le réciproque de zêta exclurait alors des zéros dans ce demi-plan. La symétrie de l'équation fonctionnelle donne l'autre moitié de la bande. La réciproque est le résultat classique de Littlewood ; elle n'est pas redémontrée ici.
 
 **Attention :** la conjecture de Mertens, qui imposait $|M(x)|<\sqrt{x}$ pour $x>1$, est plus forte et a été réfutée par Odlyzko et te Riele en 1985 [7]. Notre objectif n'est pas de rétablir cette conjecture. Les observations numériques d'un rapport $|M(x)|/\sqrt{x}$ inférieur à 1 ne constituent pas un argument en faveur de cette borne plus forte.
 
@@ -705,9 +705,9 @@ print(P, D, mean, variance)
 
 La formule de covariance de la section 7 est valable sur une période complète. Nous devons maintenant mesurer et comprendre sa déformation sur une fenêtre d'entiers $I=[a,a+L-1]$ de longueur $L$.
 
-Pour chaque couple de modules $d,e$, définir la covariance empirique sur $I$ et la comparer à la covariance théorique sur une période complète. La période commune est $\operatorname{ppcm}(d,e)$, où ppcm désigne le plus petit commun multiple. Si la fenêtre contient exactement un nombre entier de périodes communes, les valeurs coïncident ; sinon, un terme de bord apparaît.
+Pour chaque couple de modules $d,e$, définir la covariance empirique sur $I$ et la comparer à la covariance théorique sur une période complète. La période commune est $\mathrm{ppcm}(d,e)$, où ppcm désigne le plus petit commun multiple. Si la fenêtre contient exactement un nombre entier de périodes communes, les valeurs coïncident ; sinon, un terme de bord apparaît.
 
-Une première borne élémentaire est disponible : pour une fonction périodique $h$ de période $m$ à valeurs dans $[0,1]$, la différence entre sa moyenne sur une fenêtre de longueur $L$ et sa moyenne périodique vaut au plus $\min(1,m/L)$. En effet, on décompose la fenêtre en périodes entières et en un reste de longueur strictement inférieure à $m$ ; seules les contributions de ce reste peuvent différer. Appliquée aux restes normalisés et à leurs produits, cette estimation donne une borne grossière de $3\min(1,\operatorname{ppcm}(d,e)/L)$ pour la différence des covariances. Elle est utile pour les petits modules mais devient insuffisante pour les grands.
+Une première borne élémentaire est disponible : pour une fonction périodique $h$ de période $m$ à valeurs dans $[0,1]$, la différence entre sa moyenne sur une fenêtre de longueur $L$ et sa moyenne périodique vaut au plus $\min(1,m/L)$. En effet, on décompose la fenêtre en périodes entières et en un reste de longueur strictement inférieure à $m$ ; seules les contributions de ce reste peuvent différer. Appliquée aux restes normalisés et à leurs produits, cette estimation donne une borne grossière de $3\min(1,\mathrm{ppcm}(d,e)/L)$ pour la différence des covariances. Elle est utile pour les petits modules mais devient insuffisante pour les grands.
 
 **Question A :** les signes de Möbius et les relations entre modules permettent-ils d'améliorer ces bornes de bord après sommation, en exploitant la structure récursive plutôt qu'en additionnant les erreurs absolues ?
 
@@ -743,9 +743,9 @@ Mesures proposées :
 
 ### 12.5 Axe E — Rapprochement avec Nyman–Beurling et Báez-Duarte
 
-La récurrence des parties fractionnaires suggère naturellement d'étudier des combinaisons de fonctions $\{\theta/t\}$ avec différents facteurs d'échelle $\theta$. Le critère de Nyman–Beurling reformule déjà l'hypothèse de Riemann comme un problème d'approximation dans un espace de fonctions de carré intégrable. Báez-Duarte a montré que certaines familles discrètes de dilatations suffisent [4, 5].
+La récurrence des parties fractionnaires suggère naturellement d'étudier des combinaisons de fonctions $\lbrace\theta/t\rbrace$ avec différents facteurs d'échelle $\theta$. Le critère de Nyman–Beurling reformule déjà l'hypothèse de Riemann comme un problème d'approximation dans un espace de fonctions de carré intégrable. Báez-Duarte a montré que certaines familles discrètes de dilatations suffisent [4, 5].
 
-Une formulation du critère fort consiste à approcher la fonction indicatrice de $(0,1]$ dans $L^2(0,\infty)$ par des combinaisons linéaires finies des fonctions $t\mapsto\{1/(nt)\}$, avec $n$ entier positif. La convergence de la distance minimale vers zéro est équivalente à HR.
+Une formulation du critère fort consiste à approcher la fonction indicatrice de $(0,1]$ dans $L^2(0,\infty)$ par des combinaisons linéaires finies des fonctions $t\mapsto\lbrace1/(nt)\rbrace$, avec $n$ entier positif. La convergence de la distance minimale vers zéro est équivalente à HR.
 
 La somme $R_k(1/t)$ appartient à cette famille finie, avec des coefficients de Möbius sur les diviseurs de $P_k$. Cela ne signifie pas qu'elle fournit, à elle seule, les coefficients nécessaires à une approximation convergente. Il faut étudier les normes, les coefficients et les conditions de convergence exigées par le critère.
 
@@ -933,7 +933,7 @@ Le principe fondateur reste le suivant : **avant de chercher à résoudre un pro
 | Indicatrice d'Euler, $\varphi(m)$ | Nombre d'entiers de 1 à $m$ premiers avec $m$. |
 | Densité, $D_k$ | Proportion de positions libres dans une période primorielle. |
 | Partie entière, $\lfloor x\rfloor$ | Plus grand entier inférieur ou égal à $x$. |
-| Partie fractionnaire, $\{x\}$ | Différence entre $x$ et sa partie entière. |
+| Partie fractionnaire, $\lbrace x\rbrace$ | Différence entre $x$ et sa partie entière. |
 | Crible | Procédé d'élimination des entiers répondant à certaines conditions de divisibilité. |
 | Inclusion-exclusion | Méthode de comptage corrigeant les éléments comptés plusieurs fois. |
 | Covariance | Mesure de la variation conjointe de deux quantités autour de leur moyenne. |
