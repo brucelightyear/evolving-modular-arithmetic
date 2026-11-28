@@ -809,9 +809,10 @@ evolving-modular-arithmetic/
 │   ├── evolving_modular_arithmetic_en.md
 │   └── evolving_modular_arithmetic_fr.md
 ├── hypothesis/
-│   └── EMA_HYPOTHESES_RECHERCHE.md  # Research hypotheses
+│   ├── ema_research_hypotheses_en.md  # Research hypotheses
+│   └── ema_research_hypotheses_fr.md
 ├── results/
-│   └── EMA_VALIDATION_RESULTS.md  # Validation report
+│   └── ema_validation_results.md  # Validation report
 ├── src/
 │   ├── modular_research.py      # Existing prototype
 │   ├── arithmetic/              # Future modules
@@ -828,7 +829,7 @@ evolving-modular-arithmetic/
 └── references/
 ```
 
-Only `README.md`, `CITATION.cff`, `LICENSE`, the `research/` folder, `hypothesis/EMA_HYPOTHESES_RECHERCHE.md`, `results/EMA_VALIDATION_RESULTS.md` and `src/modular_research.py` exist today; the rest of this structure is a proposal, not an already implemented repository. The Python prototype and the present document are the only deliverables whose existence and execution, where applicable, have been verified for this notebook.
+Only `README.md`, `CITATION.cff`, `LICENSE`, the `research/` folder, the `hypothesis/` folder, `results/ema_validation_results.md` and `src/modular_research.py` exist today; the rest of this structure is a proposal, not an already implemented repository. The Python prototype and the present document are the only deliverables whose existence and execution, where applicable, have been verified for this notebook.
 
 ### 13.4 Formalization and prevention of false proofs
 

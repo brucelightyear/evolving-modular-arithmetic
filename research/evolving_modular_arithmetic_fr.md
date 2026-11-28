@@ -809,9 +809,10 @@ evolving-modular-arithmetic/
 │   ├── evolving_modular_arithmetic_en.md
 │   └── evolving_modular_arithmetic_fr.md
 ├── hypothesis/
-│   └── EMA_HYPOTHESES_RECHERCHE.md  # Hypothèses de recherche
+│   ├── ema_research_hypotheses_en.md  # Hypothèses de recherche
+│   └── ema_research_hypotheses_fr.md
 ├── results/
-│   └── EMA_VALIDATION_RESULTS.md  # Rapport de validation
+│   └── ema_validation_results.md  # Rapport de validation
 ├── src/
 │   ├── modular_research.py      # Prototype existant
 │   ├── arithmetic/              # Modules futurs
@@ -828,7 +829,7 @@ evolving-modular-arithmetic/
 └── references/
 ```
 
-Seuls `README.md`, `CITATION.cff`, `LICENSE`, le dossier `research/`, `hypothesis/EMA_HYPOTHESES_RECHERCHE.md`, `results/EMA_VALIDATION_RESULTS.md` et `src/modular_research.py` existent aujourd'hui ; le reste de cette structure est une proposition, pas un dépôt déjà réalisé. Le prototype Python et le présent document sont les seuls livrables dont l'existence et l'exécution ont été vérifiées pour ce cahier.
+Seuls `README.md`, `CITATION.cff`, `LICENSE`, le dossier `research/`, le dossier `hypothesis/`, `results/ema_validation_results.md` et `src/modular_research.py` existent aujourd'hui ; le reste de cette structure est une proposition, pas un dépôt déjà réalisé. Le prototype Python et le présent document sont les seuls livrables dont l'existence et l'exécution ont été vérifiées pour ce cahier.
 
 ### 13.4 Formalisation et prévention des fausses preuves
 
