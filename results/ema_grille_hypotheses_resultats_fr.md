@@ -86,6 +86,6 @@
 | ⛔ Bloqué / — sans objet | 4 |
 | **Total** | **34** |
 
-**Lecture d'ensemble.** Sur les 39 items du programme, aucun ne constitue un résultat nouveau en théorie des nombres (conclusion de REV) ; la valeur du travail est dans la vérification systématique — exhaustive quand c'était possible, statistiquement puissante sinon (TRACE-04, F02) — et dans la mise en évidence honnête des limites plutôt que leur dissimulation (C01, C04, C05, F02–F05, MINI-03, R05).
+**Lecture d'ensemble.** Sur les 34 items du programme, aucun ne constitue un résultat nouveau en théorie des nombres (conclusion de REV) ; la valeur du travail est dans la vérification systématique — exhaustive quand c'était possible, statistiquement puissante sinon (TRACE-04, F02) — et dans la mise en évidence honnête des limites plutôt que leur dissimulation (C01, C04, C05, F02–F05, MINI-03, R05).
 
 **Ce qui reste ouvert** : LEAN (décision utilisateur requise), le volet Mellin de R03 (définitions manquantes), R05 au-delà de $k=12$, MINI-04–06 au-delà du premier essai, F06–F08 (sans objet tant qu'aucune règle candidate n'émerge).
