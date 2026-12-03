@@ -1,0 +1,194 @@
+# EMA · Phase 4 — Approfondir selon les résultats
+
+**Date d'exécution :** 3 décembre 2026 · Python 3.13.12 (Anaconda) · plateforme Windows 11. Dépendances optionnelles ajoutées pour cette phase : `mpmath` (R06, logarithme intégral), `numpy` (R05, algèbre linéaire — déjà présent via CuPy).
+
+Cette phase couvre R03 à R07, MINI-04 à 06, TRACE-02/03, une note ALG, et une synthèse REV. **LEAN n'a pas été commencé** : aucun outil Lean/Lake n'est installé dans cet environnement (`lean`, `lake` introuvables) ; installer la chaîne d'outils est un changement d'environnement substantiel (téléchargement de Mathlib, plusieurs Go, temps de compilation long) qui dépasse la portée d'une continuation autonome — voir la synthèse finale.
+
+---
+
+## R07 · Piste primorielle de Nicolas
+
+**Question.** L'écart $1/D_k - e^\gamma\log\log P_k$ reste-t-il positif, et comment évolue-t-il, pour $k$ jusqu'à 500 ?
+
+**Méthode.** `src/exp_r07_nicolas.py`, calcul flottant (pas de primoriel matérialisé) par somme de logarithmes.
+
+```bash
+python src/exp_r07_nicolas.py --kmax 500
+```
+
+SHA-256 : `a008bf9b9f8e2fbccdafbf7848a4abb22f77beaaa606cb6e5a77cffb07ef7811`.
+
+**Résultat.** La marge est **positive sur les 500 valeurs testées**, décroissant régulièrement de 1,961 ($k=2$) à 0,066 ($k=500$) — cohérent avec l'inégalité de Nicolas (liée à RH) et avec le fait, déjà connu, qu'aucun contre-exemple n'a jamais été trouvé.
+
+**Conclusion.** Reproduit sur le domaine testé ; aucune borne asymptotique n'est ni revendiquée ni démontrée.
+
+---
+
+## R04 · Axe D, compensation de Möbius
+
+**Question.** Que devient l'annulation en racine carrée de $M(x)=\sum\mu(n)$ quand on tronque la signature aux $k$ premiers premiers, comparé à un témoin mélangé de mêmes proportions ?
+
+**Méthode.** `src/exp_r04_mobius_compensation.py`, $N=10^6$, $\mu_5$ tronquée à $\{2,3,5,7,11\}$, témoin mélangé (permutation globale des valeurs de $\mu$).
+
+```bash
+python src/exp_r04_mobius_compensation.py --n 1000000 --k 5
+```
+
+SHA-256 : `e7f6e9b1408c02f066b651ec9987f6dfaea20fbdde0a2e117c83f97c0dc53d67`.
+
+**Résultat.**
+
+| Signal | $\max\lvert M(x)\rvert/\sqrt{x}$ à $x=10^6$ | Autocorrélation (lag 1–10) |
+|---|---|---|
+| $\mu$ complet | 0,438 | ≤0,0012 (bruit) |
+| $\mu_5$ tronqué | **43,19** | jusqu'à −0,057 |
+| Témoin mélangé | 1,034 | ≤0,0018 (bruit) |
+
+Erreur due aux facteurs manquants (fraction de $n$ où $\mu_5(n)\ne\mu(n)$) : monte de 0 à $x=10$ jusqu'à 53,9 % à $x=1000$, puis **redescend** à 33,0 % à $x=10^6$ — non monotone, mais explicable : la part des $n$ zérotés simultanément par les deux signaux (carré d'un petit premier parmi 2,3,5,7,11, densité $\approx1-\prod(1-1/p^2)\approx0{,}377$, constante) domine progressivement sur la part des $n$ « 11-lisses » (qui s'évanouit avec $x$), et le reste se répartit par parité du nombre de grands facteurs premiers — une heuristique d'équidistribution donnerait une fraction d'accord limite $\approx0{,}377+0{,}623\times0{,}5\approx0{,}689$, proche de la valeur mesurée ($1-0{,}330=0{,}670$).
+
+**Conclusion.** La troncature **détruit** l'annulation en racine carrée (facteur ~100 sur le maximum normalisé) : $\mu$ complet se comporte, en ordre de grandeur, comme le témoin mélangé (annulation de type marche aléatoire) ; $\mu_5$ n'a pas de moyenne nulle et croît presque linéairement. Résultat net, qui quantifie précisément « l'erreur due aux facteurs manquants » demandée.
+
+---
+
+## MINI-04 à 06 · Variantes du modèle miniature
+
+**Méthode.** `src/exp_mini04_06_variants.py` (étend le modèle de phase 3).
+
+```bash
+python src/exp_mini04_06_variants.py
+```
+
+SHA-256 : `4c6f473cfcdcb3ad4cb79cf9f6c6f5be02ce5016f0ae9736905efa9bfe5fd79b`.
+
+**MINI-04 (taille des mots, $w=3..6$ bits par nibble, domaine exhaustif $4^w$).** Même comportement qualitatif à chaque taille : $V=0$ exact pour $p=2$, $V$ pour $p\ge3$ proche ou légèrement sous le 95ᵉ centile des témoins, décroissant avec la taille du domaine (bruit statistique plus faible sur un plus grand domaine). Coût de construction exhaustif négligeable jusqu'à $w=6$ (domaine 4096, < 1,1 ms).
+
+**MINI-05 (familles : non linéaire S-box / linéaire rotation+XOR / permutation aléatoire témoin).** Contraste net dès la première ronde : la famille **linéaire** a $V=0{,}50$–$0{,}61$ pour $p\in\{3,5,7,11\}$, bien au-dessus du 95ᵉ centile témoin (0,14–0,22) — une dépendance résiduelle forte, détectable, propre à l'absence de mélange non linéaire. La famille non linéaire reste dans la plage témoin dès la ronde 1. À la ronde 4, la famille linéaire retombe sous le seuil (0,09–0,12) : la seule rotation répétée finit par brouiller suffisamment ce cas précis.
+
+**MINI-06 (coût du partitionnement).** Temps proportionnel à $N$ (256→4096→65536 : ×16, ×16 en temps, ~0,000015s→0,00023s→0,0032s), indépendant du module $p$ testé — conforme à l'attendu ($O(N)$, le module ne change que la taille de la table de contingence, négligeable).
+
+**Conclusion.** MINI-04 confirme la robustesse du comportement à travers les tailles de mots. MINI-05 isole explicitement une propriété **spécifique à la famille** (le mélange non linéaire), répondant directement à la question posée. MINI-06 confirme un coût linéaire attendu, sans dépendance au module.
+
+---
+
+## TRACE-02/03 · Trajectoires SHA-256 (modèle reconstruit)
+
+**Avertissement.** Le CSV original n'étant pas dans le dépôt, la fonction de compression SHA-256 a été réimplémentée pour exposer le registre de travail `a` à chaque ronde (hashlib ne l'expose pas), **vérifiée face à `hashlib.sha256`** sur le dernier état de chaque trajectoire. 3 entrées synthétiques, 66 états par entrée (état initial + 64 rondes + rétroaction — pas exactement les 67 états du CSV original, dont la composition précise n'est pas connue), 44 modules (44 premiers nombres premiers).
+
+```bash
+python src/exp_trace02_03_sha_trajectories.py
+```
+
+SHA-256 : `482318ab2a7d1ed4705b3ec79e4046c2eaa1744f96e41a5bd47212cac9061111`.
+
+**Résultat.** Rondes 0 à 4 : les 3 trajectoires sont **identiques sur les 44 modules** (0/44 distincts) — attendu, puisque les 3 entrées ne diffèrent que par un octet situé dans une partie du bloc qui n'entre dans le calcul qu'après quelques rondes. Ronde 5 : transition brutale à 43/44 modules distincts **et** 43/44 à « pas constant » (progression arithmétique) — un échantillon particulier de la même structure transitoire que le CSV original décrit (qui l'observait à sa ronde 8 avec le même ratio 43/44). Dès la ronde 6, le « pas constant » retombe à 0–5/44 et y reste pour le reste des rondes testées (jusqu'à 65), tandis que le nombre de modules distincts reste élevé (35–43/44) — diffusion complète atteinte plus vite que dans l'exemple original (qui ne perdait sa structure qu'à sa ronde 9).
+
+**Conclusion.** **Reproduit qualitativement** le phénomène central décrit par le programme (apparition brutale de la distinction puis disparition rapide de la structure arithmétique), sur un modèle reconstruit et vérifié, avec des numéros de ronde et des entrées différents de l'original (document non disponible).
+
+---
+
+## R03 · Axe C, spectre et changements d'échelle
+
+**Question.** Le spectre discret de l'indicatrice des positions libres correspond-il exactement à la somme de Ramanujan $c_{P_k}(k')=\sum_{d\mid\gcd(k',P_k)}d\,\mu(P_k/d)$, et quelles fréquences dominent ?
+
+**Méthode.** `src/exp_r03_spectrum.py`, DFT direct ($O(P_k^2)$, $P_k$ petit) comparé à la somme de Ramanujan calculée indépendamment via le crible de `sieve()`.
+
+```bash
+python src/exp_r03_spectrum.py --k 5
+```
+
+SHA-256 : `5e8c0170adfc36c9744431755f3601fd3b42daa50ce03c885d60fa30e8c164b6`.
+
+**Résultat.** Accord **exact** (écart maximal $7{,}4\times10^{-11}$, pur bruit flottant) entre le DFT direct et la somme de Ramanujan, pour $k=4$ ($P=210$) et $k=5$ ($P=2310$). Les fréquences de plus grande amplitude sont systématiquement $k'=P/2$ (amplitude $=\varphi(P)$, la plus grande), puis $k'=P/3$, et plus généralement tout $k'$ tel que $\gcd(k',P)$ est un grand diviseur de $P$ — conséquence directe de la formule de Ramanujan, pas une découverte nouvelle.
+
+**Conclusion.** **Démontré** (identité classique, confirmée exactement) pour le volet DFT/Ramanujan. **Portée limitée** : le volet « identité de Mellin du cahier » (lien $\log p$ / fonction zêta) n'a pas été testé — il demande les définitions précises du cahier de recherche, non chargées dans cette session. Reste ouvert.
+
+---
+
+## R06 · H4, biais et erreur de comptage
+
+**Question.** Le résidu $E(x)=R_k(x)-[k-1+xD_k-\mathrm{Li}(x)]$ se réduit-il à une quantité connue, et comment se comporte-t-il ?
+
+**Dérivation.** En substituant $R_k(x)=k-1+xD_k-\pi(x)$ (l'identité de comptage du cahier), $E(x)$ se simplifie **exactement** en $E(x)=\mathrm{Li}(x)-\pi(x)$ : l'erreur de comptage modulaire EMA se réduit algébriquement à l'erreur classique du théorème des nombres premiers — ce n'est pas un résultat nouveau, mais une confirmation que le cadre EMA retombe correctement sur la théorie classique.
+
+**Méthode.** `src/exp_r06_bias.py`, $N=10^7$, $\mathrm{Li}(x)$ via `mpmath` (nouvelle dépendance optionnelle), contrôle indépendant par crible direct de $C_k(x)$ jusqu'à $10^5$.
+
+```bash
+python src/exp_r06_bias.py --n 10000000
+```
+
+SHA-256 : `539af1cf6bc80118b2e7c6448ef06797f4824de047561f71ad8b2d94564f2581`.
+
+**Résultat.** $R_k(x)$ calculé ici (ex. $2634{,}26$ à $x=10^6$) coïncide avec la colonne `Rk(x)_approx` déjà produite par `scan()` en phase 1/2 (confirmation croisée entre deux implémentations indépendantes). Le contrôle par crible direct de $C_k(x)$ est en accord exact avec la formule via $\pi(x)$ sur tous les points testés ($x\le10^5$). $\lvert E(x)\rvert/\sqrt{x}$ reste borné et globalement décroissant (0,354 à $x=10$ ; 0,107 à $x=10^7$) ; $\lvert E(x)\rvert/(\sqrt{x}\log x)$ décroît de 0,154 à 0,0066 sur le même domaine — bien en dessous de la cible liée à RH, sans que cela constitue une preuve d'aucune borne.
+
+**Conclusion.** **Démontré** pour la réduction algébrique $E(x)=\mathrm{Li}(x)-\pi(x)$ ; **reproduit** pour le comportement numérique, sans borne revendiquée.
+
+---
+
+## R05 · Axe E, Nyman–Beurling et Báez-Duarte
+
+**Question.** Après le changement de variable $u=1/t$, approcher la fonction constante 1 par $\mathrm{frac}(u/n)$ pour $n$ parmi les diviseurs de $P_k$ : les coefficients de Möbius imposés ($c_n=\mu(n)/n$) et les coefficients optimisés (moindres carrés sur la matrice de Gram) se comportent-ils différemment quand le nombre de diviseurs augmente ?
+
+**Méthode.** `src/exp_r05_nyman_beurling.py` : matrice de Gram et vecteur cible calculés par quadrature numérique (pondération $du/u^2$, $\lVert1\rVert^2=1$ exactement), pour $k=2$ à $6$ (4 à 64 diviseurs), avec une seconde quadrature indépendante (maillage différent) pour vérifier la stabilité.
+
+```bash
+python src/exp_r05_nyman_beurling.py --kmax 6
+```
+
+SHA-256 : `2e601153af14f5753fff8d7a3c432cb517797c7429ed98be0a3749173ce2c1c6`.
+
+**Résultat.**
+
+| k | diviseurs | distance imposée | distance optimisée | cond(G) |
+|---|---|---|---|---|
+| 2 | 4 | 0,990 | 0,260 | 3,1×10¹ |
+| 3 | 8 | 1,031 | 0,192 | 2,0×10² |
+| 4 | 16 | 1,054 | 0,162 | 1,9×10³ |
+| 5 | 32 | 1,065 | 0,148 | **7,6×10²⁰** |
+| 6 | 64 | 1,073 | 0,138 | **2,1×10⁵²** |
+
+Les deux quadratures donnent des distances cohérentes à ±0,005 à chaque $k$ (stabilité confirmée pour la valeur de distance elle-même, malgré le conditionnement). Les coefficients imposés **n'améliorent pas** l'approximation quand $k$ croît (distance stagnant/légèrement croissante autour de 1,0) ; les coefficients optimisés **s'améliorent** régulièrement (1,07→0,26→…→0,138). Mais le conditionnement de la matrice de Gram explose de façon catastrophique : à $k=5$ et $k=6$, il dépasse largement l'inverse de la précision flottante double ($\sim10^{16}$), ce qui signifie que le vecteur de coefficients optimisés lui-même n'a **aucun chiffre significatif fiable** à ces tailles — seule la valeur de la distance minimale (qui reste stable malgré cela, car le fond d'un creux quadratique presque plat est bien approché même quand sa position horizontale ne l'est pas) peut être retenue avec confiance.
+
+**Conclusion.** **Reproduit et quantifié** sur ce premier essai : écart net entre coefficients imposés (stagnants) et optimisés (décroissants), **et** mise en évidence explicite de l'obstruction numérique classique de ce type de calcul (quasi-colinéarité croissante de la base), conforme à ce que demande le programme (« conditionnement numérique »). Rien ici ne prouve ni ne réfute RH : la question de savoir si la distance optimisée tend vers 0 quand $k\to\infty$ (équivalent à RH par Báez-Duarte) reste ouverte, et le mal-conditionnement interdit d'étendre ce calcul naïvement à de plus grands $k$ sans une méthode numérique plus robuste (ex. orthogonalisation, précision étendue).
+
+---
+
+## ALG · Généraliser le référentiel (note mathématique, sans code)
+
+**Construction.** La projection EMA $n\mapsto(n\bmod p_1,\ldots,n\bmod p_k)$ est l'application du théorème des restes chinois (CRT) pour l'idéal $(P_k)\subset\mathbb Z$. Elle se généralise verbatim à tout anneau principal : pour $R[x]$ et des polynômes linéaires **premiers entre eux** $(x-a_1),\ldots,(x-a_k)$, la projection $p(x)\mapsto(p(a_1),\ldots,p(a_k))$ est l'évaluation de $p$ aux points $a_i$ — c'est le même CRT, avec « résidu modulo un premier » remplacé par « évaluation en un point ».
+
+**Exemple calculable à la main.** Dans $\mathbb Z[x]$, moduli $(x-1)$ et $(x-2)$ (premiers entre eux). Soit $p(x)=x^2+1$, $q(x)=x-3$. Projection : $\pi(p)=(p(1),p(2))=(2,5)$, $\pi(q)=(q(1),q(2))=(-2,-1)$. Somme : $p(x)+q(x)=x^2+x-2$, $\pi(p+q)=(1+1-2,\,4+2-2)=(0,4)$. Vérification : $(2,5)+(-2,-1)=(0,4)$. ✓ — la propriété testée (compatibilité de la réduction avec l'addition, $\pi(p+q)=\pi(p)+\pi(q)$) tient par construction : c'est la définition même d'un homomorphisme d'anneaux (chaque évaluation $p\mapsto p(a_i)$ est un homomorphisme $R[x]\to R$, et un produit d'homomorphismes dans l'anneau produit est un homomorphisme).
+
+**Équivalence entre représentants.** $p\equiv q$ au niveau $k=2$ ssi $(x-1)(x-2)\mid(p-q)$ ssi $p(1)=q(1)$ et $p(2)=q(2)$ — exactement l'énoncé du CRT polynomial, $R[x]/((x-1)(x-2))\cong R\times R$.
+
+**Comparaison avec la construction usuelle.** Cette généralisation **ne produit aucun résultat au-delà du CRT classique** (qui est lui-même l'identité de Lagrange sous-jacente à l'interpolation polynomiale) : le gain est de clarté conceptuelle — montrer que « résidu modulo un premier » et « évaluation en un point » sont la même construction dans deux anneaux différents — pas un théorème nouveau attribuable à EMA.
+
+---
+
+## REV · Antériorité (synthèse transversale)
+
+Tableau récapitulatif des correspondances identifiées dans les phases 1 à 4, entre un énoncé EMA et son équivalent classique :
+
+| Énoncé EMA | Équivalent classique | Statut |
+|---|---|---|
+| Référentiel modulaire, dimension ajoutée au plus petit entier libre | Crible d'Ératosthène (reformulation) | identique, pas nouveau |
+| Réflexion $R_k(P_k{-}1{-}x)=-D_k-R_k(x)$ (C03) | Symétrie $n\leftrightarrow P_k-n$ sur les résidus premiers avec $P_k$ | fait élémentaire, démontré ici |
+| Récurrence $R_{k+1}(x)=R_k(x)-R_k(x/q)$ (R02) | Inclusion-exclusion classique (crible de Legendre) | équivalent, démontré ici |
+| Covariance locale (R01) | Erreur de discrépance des suites arithmétiques périodiques | classique |
+| Signature SPF (C05) | Densité conditionnelle du plus petit facteur premier | classique, un biais expliqué par l'exclusion des premiers |
+| Résidu carré-anormal (F02/F04) | Résidus quadratiques (symbole de Legendre) | classique, pas EMA |
+| Spectre = somme de Ramanujan (R03) | Théorie des sommes de Ramanujan (Ramanujan, 1918) | identique, classique |
+| Biais de comptage $E(x)$ (R06) | $\mathrm{Li}(x)-\pi(x)$, erreur du théorème des nombres premiers | identique par réduction algébrique |
+| Approximation Nyman-Beurling (R05) | Critère de Báez-Duarte pour RH | cadre classique, EMA fournit juste le choix des diviseurs comme base |
+| Piste de Nicolas (R07) | Nicolas (1983), critère primoriel équivalent à RH | classique |
+| Généralisation algébrique (ALG) | Théorème des restes chinois / interpolation de Lagrange | identique |
+
+**Conclusion générale de la revue.** Sur l'ensemble des énoncés testés dans ces quatre phases, **aucun ne constitue un résultat nouveau en théorie des nombres** : chacun est soit une reformulation exacte d'un fait classique (souvent élégante, et démontrée ici avec soin), soit un résultat numérique fini cohérent avec la littérature. C'est exactement la posture que revendique le dépôt lui-même (statut : document de travail, pas de preuve de RH). La valeur du travail accompli est dans la **vérification systématique, exhaustive quand c'est possible, et la mise en évidence honnête des limites** (biais expliqués, obstruction numérique de R05, absence de gain de représentation sans la bonne vectorisation en C01).
+
+---
+
+## Synthèse finale (phases 1 à 4)
+
+- **Tout ce qui pouvait être démontré a été démontré** : réflexion (C03), récurrence (R02), somme de Ramanujan (R03), réduction de $E(x)$ (R06), CRT polynomial (ALG).
+- **Tout ce qui pouvait être vérifié exhaustivement sur un domaine fini l'a été**, avec contrôle indépendant systématique (crible, Legendre, hashlib, quadrature double).
+- **Les limites ont été documentées explicitement**, pas masquées : coût de représentation sans gain (C01 naïf), seuil de rentabilité de la roue (C04), biais expliqués (C05, F02/F04), signal réductible au crible (F01-F05), mal-conditionnement numérique (R05), portée manquante (Mellin en R03, Lean non commencé).
+- **Reste ouvert** : LEAN (bloqué par l'absence de toolchain — décision utilisateur requise avant d'installer), le volet Mellin de R03, l'extension de R05 à $k>6$ avec une méthode numériquement robuste, MINI-04-06/TRACE au-delà du premier essai, et bien sûr toute piste vers RH elle-même — qui, comme le dépôt le précise dès sa page d'accueil, n'est ni revendiquée ni visée par ce travail.
