@@ -39,6 +39,7 @@ Integers are organized in a modular framework whose dimensions evolve over time.
 | [`results/ema_phase3_fr.md`](results/ema_phase3_fr.md) | Phase 3 report: representations, recursion cost, complement signature, pedagogical demonstrator, factorization, toy SPN diffusion (French) |
 | [`results/ema_phase4_fr.md`](results/ema_phase4_fr.md) | Phase 4 report: Nicolas's margin, Möbius truncation, SHA-256 trajectories, Ramanujan spectrum, prime-counting bias, Nyman–Beurling/Báez-Duarte, algebraic generalization, literature cross-reference, and the reproducible lab harness (French) |
 | [`results/lab_run.json`](results/lab_run.json) | Latest `src/lab.py` run: environment, parameters, raw outputs, SHA-256 of outputs, CPU/GPU timings |
+| [`results/ema_grille_hypotheses_resultats_fr.md`](results/ema_grille_hypotheses_resultats_fr.md) | Grid of all 34 hypotheses/experiments (C01–C06, R01–R07, F01–F08, MINI-01–06, TRACE-02–04, LEAN/ALG/LAB/REV), one row each: question, result, status, source report (French) |
 | [`CITATION.cff`](CITATION.cff) | Citation metadata |
 | [`LICENSE`](LICENSE) | CC BY 4.0 license text |
 
@@ -123,6 +124,7 @@ Les entiers sont organisés dans un référentiel modulaire dont les dimensions 
 | [`results/ema_phase3_fr.md`](results/ema_phase3_fr.md) | Rapport phase 3 : représentations, coût de récursion, signature du complément, démonstrateur pédagogique, factorisation, diffusion du modèle SPN miniature (français) |
 | [`results/ema_phase4_fr.md`](results/ema_phase4_fr.md) | Rapport phase 4 : marge de Nicolas, troncature de Möbius, trajectoires SHA-256, spectre de Ramanujan, biais de comptage, Nyman–Beurling/Báez-Duarte, généralisation algébrique, revue de littérature, et le laboratoire reproductible (français) |
 | [`results/lab_run.json`](results/lab_run.json) | Dernière exécution de `src/lab.py` : environnement, paramètres, sorties brutes, SHA-256 des sorties, durées CPU/GPU |
+| [`results/ema_grille_hypotheses_resultats_fr.md`](results/ema_grille_hypotheses_resultats_fr.md) | Grille des 34 hypothèses/expériences (C01–C06, R01–R07, F01–F08, MINI-01–06, TRACE-02–04, LEAN/ALG/LAB/REV), une ligne chacune : question, résultat, statut, rapport source (français) |
 | [`CITATION.cff`](CITATION.cff) | Métadonnées de citation |
 | [`LICENSE`](LICENSE) | Texte de la licence CC BY 4.0 |
 
