@@ -1,0 +1,84 @@
+{
+  "environment": {
+    "timestamp_utc": "2026-12-03T18:15:18.760806+00:00",
+    "python_version": "3.13.12",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "git_commit": "1313450f27eddb29e0cae42b52ca5609a997d513",
+    "gpu_available": true,
+    "numpy": "2.5.4",
+    "mpmath": "1.4.1",
+    "cupy": "14.2.0"
+  },
+  "positive_result": {
+    "command": "verify(kmax=7)",
+    "parameters": {
+      "kmax": 7
+    },
+    "status": "OK",
+    "output_sha256": "9f5bf4f2e9ed6ca201754621159137e3e34ef19f14e11caeba82b19fc695d592",
+    "output": "k;primoriel;densite;variance_exacte;variance_decimale;statut\n1;2;1/2;1/16;0.062500000;OK\n2;6;1/3;11/108;0.101851852;OK\n3;30;4/15;116/675;0.171851852;OK\n4;210;8/35;368/1225;0.300408163;OK\n5;2310;16/77;3264/5929;0.550514421;OK\n6;30030;192/1001;1021952/1002001;1.019911158;OK\n7;510510;3072/17017;556826624/289578289;1.922888024;OK\nOK : identités vérifiées sur des domaines finis; aucune preuve de RH.\n"
+  },
+  "counterexample_search": {
+    "description": "Recherche de contre-exemple a la borne R01 : |cov-ref| <= 3*min(1,ppcm/L), tous departs, L=1..2*ppcm.",
+    "pairs_tested": [
+      {
+        "d": 6,
+        "e": 10,
+        "ppcm": 30,
+        "L_max": 60,
+        "violations": []
+      },
+      {
+        "d": 4,
+        "e": 9,
+        "ppcm": 36,
+        "L_max": 72,
+        "violations": []
+      },
+      {
+        "d": 3,
+        "e": 8,
+        "ppcm": 24,
+        "L_max": 48,
+        "violations": []
+      },
+      {
+        "d": 5,
+        "e": 6,
+        "ppcm": 30,
+        "L_max": 60,
+        "violations": []
+      },
+      {
+        "d": 7,
+        "e": 9,
+        "ppcm": 63,
+        "L_max": 126,
+        "violations": []
+      },
+      {
+        "d": 8,
+        "e": 9,
+        "ppcm": 72,
+        "L_max": 144,
+        "violations": []
+      }
+    ],
+    "counterexample_found": false
+  },
+  "cpu_reference": {
+    "command": "scan(n=10000000, eps=0.05) backend=cpu",
+    "duration_s": 4.4039215999655426,
+    "output_sha256": "400c7e6363d863cbda5914777b92773320d1d1e9fe497c07ce14077256cfeb82",
+    "output": "x;pi(x);k;M(x);max_bloc_abs_M_sur_racine;max_bloc_abs_M_sur_x_puissance;Rk(x)_approx\n10;4;2;-1;1.000000000;1.000000000;0.333333333\n100;25;4;1;0.832050294;0.731901119;0.857142857\n1000;168;11;2;0.567104964;0.443459111;-5.147848611\n10000;1229;25;-23;0.472202693;0.317502614;-1.827095251\n100000;9592;65;-48;0.462977036;0.279500215;123.938696906\n1000000;78498;168;212;0.437776206;0.233000173;2634.263506843\n10000000;664579;446;1037;0.418245476;0.208942123;31879.955923127\nExploration jusqu’à 10000000; epsilon=0.05. Les maxima finis ne prouvent aucune borne asymptotique.\n"
+  },
+  "gpu_benchmark": {
+    "command": "scan_gpu(n=10000000, eps=0.05)",
+    "duration_s": 0.15664349996950477,
+    "output_sha256": "87bb545a6a6ade849122e43cd5147c33670b8969de8032cdd9672c23b1257484",
+    "output": "x;pi(x);k;M(x);max_bloc_abs_M_sur_racine;max_bloc_abs_M_sur_x_puissance;Rk(x)_approx\n10;4;2;-1;1.000000000;1.000000000;0.333333333\n100;25;4;1;0.832050294;0.731901119;0.857142857\n1000;168;11;2;0.567104964;0.443459111;-5.147848611\n10000;1229;25;-23;0.472202693;0.317502614;-1.827095251\n100000;9592;65;-48;0.462977036;0.279500215;123.938696906\n1000000;78498;168;212;0.437776206;0.233000173;2634.263506843\n10000000;664579;446;1037;0.418245476;0.208942123;31879.955923127\nExploration jusqu’à 10000000; epsilon=0.05; backend=GPU (CuPy). Les maxima finis ne prouvent aucune borne asymptotique.\n",
+    "identical_to_cpu_reference": true,
+    "skipped": false,
+    "speedup_vs_cpu": 28.114295204224206
+  }
+}

@@ -186,9 +186,37 @@ Tableau récapitulatif des correspondances identifiées dans les phases 1 à 4, 
 
 ---
 
-## Synthèse finale (phases 1 à 4)
+## LAB · Laboratoire reproductible
+
+**Question.** Peut-on rejouer, en une seule commande, un résultat positif démontré, une recherche de contre-exemple sur une borne annoncée, une référence CPU puis un essai de performance GPU — avec versions, paramètres et sorties exportés pour audit indépendant ?
+
+**Données.** Aucune nouvelle donnée : le script orchestre `verify` (C03), la machinerie de balayage de R01 (`exp_r01_covariance.sweep`) sur 6 paires de diviseurs non toutes testées ensemble auparavant — $(6,10),(4,9),(3,8),(5,6),(7,9),(8,9)$ — et `scan`/`scan_gpu` de `modular_research.py`.
+
+**Méthode.** `src/lab.py`, Python 3.13.12. Référence CPU systématiquement calculée et imprimée **avant** tout essai GPU, conformément à la condition de clôture de la section 6. Comparaison des sorties CPU/GPU ligne à ligne (hors la ligne de mention du backend, qui diffère par construction).
+
+```bash
+python src/lab.py --kmax 7 --scan-n 10000000
+```
+
+SHA-256 de `lab.py` : `c24b9afb0f46cb73aff160c06e9bcfcca2ea145d9e501fb603a3ae26c52de818`.
+
+**Résultat.** Exécution du 3 décembre 2026, exportée intégralement dans `results/lab_run.json` (commit git `1313450`, Python 3.13.12, numpy 2.5.4, mpmath 1.4.1, cupy 14.2.0) :
+
+| Étape | Résultat |
+|---|---|
+| 1. Résultat positif (`verify`, k=7) | OK (toutes les identités de la section 2 confirmées) |
+| 2. Recherche de contre-exemple (borne R01, 6 paires, $L=1..2\cdot\mathrm{ppcm}$, tous départs) | **Aucun contre-exemple trouvé** sur le domaine testé |
+| 3. Référence CPU (`scan`, $n=10^7$) | 4,404 s |
+| 4. Essai de performance GPU (`scan_gpu`, même $n$) | 0,157 s — **×28,1** vs CPU ; sorties identiques au CPU : **True** |
+
+**Conclusion.** Reproduit intégralement en une commande ; conforme à la condition de clôture de la section 6 (versions, paramètres, données et sorties exportés ; référence CPU avant l'essai GPU). Le GPU reste ici un essai de performance et non une nouvelle méthode de calcul — le profil (tri des entiers, pas de dépendance séquentielle lourde) le justifie, comme documenté en Phase 1.
+
+---
+
+## Synthèse finale (phases 1 à 4 + LAB)
 
 - **Tout ce qui pouvait être démontré a été démontré** : réflexion (C03), récurrence (R02), somme de Ramanujan (R03), réduction de $E(x)$ (R06), CRT polynomial (ALG).
 - **Tout ce qui pouvait être vérifié exhaustivement sur un domaine fini l'a été**, avec contrôle indépendant systématique (crible, Legendre, hashlib, quadrature double).
 - **Les limites ont été documentées explicitement**, pas masquées : coût de représentation sans gain (C01 naïf), seuil de rentabilité de la roue (C04), biais expliqués (C05, F02/F04), signal réductible au crible (F01-F05), mal-conditionnement numérique (R05), portée manquante (Mellin en R03, Lean non commencé).
-- **Reste ouvert** : LEAN (bloqué par l'absence de toolchain — décision utilisateur requise avant d'installer), le volet Mellin de R03, l'extension de R05 à $k>6$ avec une méthode numériquement robuste, MINI-04-06/TRACE au-delà du premier essai, et bien sûr toute piste vers RH elle-même — qui, comme le dépôt le précise dès sa page d'accueil, n'est ni revendiquée ni visée par ce travail.
+- **Le laboratoire reproductible (LAB) est en place** : une commande (`python src/lab.py`) rejoue résultat positif, recherche de contre-exemple, référence CPU et essai GPU, avec export JSON complet (`results/lab_run.json`).
+- **Reste ouvert** : LEAN (bloqué par l'absence de toolchain — décision utilisateur requise avant d'installer), le volet Mellin de R03, l'extension de R05 à $k>6$ avec une méthode numériquement robuste, MINI-04-06/TRACE au-delà du premier essai, F06-F08 (sans objet tant que F01-F05 n'ont pas produit de règle candidate), et bien sûr toute piste vers RH elle-même — qui, comme le dépôt le précise dès sa page d'accueil, n'est ni revendiquée ni visée par ce travail.

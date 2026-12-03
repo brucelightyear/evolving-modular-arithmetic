@@ -30,13 +30,15 @@ Integers are organized in a modular framework whose dimensions evolve over time.
 | [`research/evolving_modular_arithmetic_fr.md`](research/evolving_modular_arithmetic_fr.md) | Full research notebook (French, original version) |
 | [`src/modular_research.py`](src/modular_research.py) | Python prototype: exact verification of the identities (CPU) and a Möbius exploration (CPU or GPU via optional CuPy) |
 | [`src/`](src/) | `exp_*.py`: the experiments from the experimentation program (C01–C06, R01–R07, F01–F05, MINI-01–06, TRACE-02/03) — one file per experiment, each documented with its SHA-256 in the phase report that covers it |
+| [`src/lab.py`](src/lab.py) | Reproducible lab harness (section 6, "LAB"): one command replays a proven positive result, a counterexample search against R01's local bound, a CPU reference, and a GPU performance trial — exports versions/parameters/outputs to `results/lab_run.json`. Run: `python src/lab.py` |
 | [`hypothesis/ema_research_hypotheses_en.md`](hypothesis/ema_research_hypotheses_en.md) | Research hypotheses H1–H4: statements, verification protocols, validation/refutation criteria and current status (English) |
 | [`hypothesis/ema_research_hypotheses_fr.md`](hypothesis/ema_research_hypotheses_fr.md) | Research hypotheses H1–H4 (French) |
 | [`results/ema_validation_results_en.md`](results/ema_validation_results_en.md) | Validation report (November 28, 2026): 2,381 computational checks, all passed, plus Möbius scan up to 10⁶ (English) |
 | [`results/ema_phase1_fr.md`](results/ema_phase1_fr.md) | Phase 1 report (December 3, 2026): reflection identity, prime generation, local covariance (French) |
 | [`results/ema_phase2_fr.md`](results/ema_phase2_fr.md) | Phase 2 report: extended local covariance, recursion identity between consecutive dimensions (French) |
 | [`results/ema_phase3_fr.md`](results/ema_phase3_fr.md) | Phase 3 report: representations, recursion cost, complement signature, pedagogical demonstrator, factorization, toy SPN diffusion (French) |
-| [`results/ema_phase4_fr.md`](results/ema_phase4_fr.md) | Phase 4 report: Nicolas's margin, Möbius truncation, SHA-256 trajectories, Ramanujan spectrum, prime-counting bias, Nyman–Beurling/Báez-Duarte, algebraic generalization, literature cross-reference (French) |
+| [`results/ema_phase4_fr.md`](results/ema_phase4_fr.md) | Phase 4 report: Nicolas's margin, Möbius truncation, SHA-256 trajectories, Ramanujan spectrum, prime-counting bias, Nyman–Beurling/Báez-Duarte, algebraic generalization, literature cross-reference, and the reproducible lab harness (French) |
+| [`results/lab_run.json`](results/lab_run.json) | Latest `src/lab.py` run: environment, parameters, raw outputs, SHA-256 of outputs, CPU/GPU timings |
 | [`CITATION.cff`](CITATION.cff) | Citation metadata |
 | [`LICENSE`](LICENSE) | CC BY 4.0 license text |
 
@@ -112,13 +114,15 @@ Les entiers sont organisés dans un référentiel modulaire dont les dimensions 
 | [`research/evolving_modular_arithmetic_en.md`](research/evolving_modular_arithmetic_en.md) | Cahier de recherche complet (anglais) |
 | [`src/modular_research.py`](src/modular_research.py) | Prototype Python : vérification exacte des identités (CPU) et exploration de Möbius (CPU ou GPU via CuPy optionnel) |
 | [`src/`](src/) | `exp_*.py` : les expériences du programme d'expérimentation (C01–C06, R01–R07, F01–F05, MINI-01–06, TRACE-02/03) — un fichier par expérience, chacun documenté avec son SHA-256 dans le rapport de phase correspondant |
+| [`src/lab.py`](src/lab.py) | Laboratoire reproductible (section 6, « LAB ») : une commande rejoue un résultat positif démontré, une recherche de contre-exemple sur la borne locale de R01, une référence CPU, puis un essai de performance GPU — export des versions/paramètres/sorties dans `results/lab_run.json`. Lancer : `python src/lab.py` |
 | [`hypothesis/ema_research_hypotheses_fr.md`](hypothesis/ema_research_hypotheses_fr.md) | Hypothèses de recherche H1 à H4 : énoncés, protocoles de vérification, critères de validation ou de réfutation et statut actuel (français) |
 | [`hypothesis/ema_research_hypotheses_en.md`](hypothesis/ema_research_hypotheses_en.md) | Hypothèses de recherche H1 à H4 (anglais) |
 | [`results/ema_validation_results_en.md`](results/ema_validation_results_en.md) | Rapport de validation (28 novembre 2026) : 2 381 vérifications calculatoires, toutes réussies, et exploration de Möbius jusqu'à 10⁶ (en anglais) |
 | [`results/ema_phase1_fr.md`](results/ema_phase1_fr.md) | Rapport phase 1 (3 décembre 2026) : identité de réflexion, génération des premiers, covariance locale (français) |
 | [`results/ema_phase2_fr.md`](results/ema_phase2_fr.md) | Rapport phase 2 : covariance locale étendue, identité de récurrence entre dimensions consécutives (français) |
 | [`results/ema_phase3_fr.md`](results/ema_phase3_fr.md) | Rapport phase 3 : représentations, coût de récursion, signature du complément, démonstrateur pédagogique, factorisation, diffusion du modèle SPN miniature (français) |
-| [`results/ema_phase4_fr.md`](results/ema_phase4_fr.md) | Rapport phase 4 : marge de Nicolas, troncature de Möbius, trajectoires SHA-256, spectre de Ramanujan, biais de comptage, Nyman–Beurling/Báez-Duarte, généralisation algébrique, revue de littérature (français) |
+| [`results/ema_phase4_fr.md`](results/ema_phase4_fr.md) | Rapport phase 4 : marge de Nicolas, troncature de Möbius, trajectoires SHA-256, spectre de Ramanujan, biais de comptage, Nyman–Beurling/Báez-Duarte, généralisation algébrique, revue de littérature, et le laboratoire reproductible (français) |
+| [`results/lab_run.json`](results/lab_run.json) | Dernière exécution de `src/lab.py` : environnement, paramètres, sorties brutes, SHA-256 des sorties, durées CPU/GPU |
 | [`CITATION.cff`](CITATION.cff) | Métadonnées de citation |
 | [`LICENSE`](LICENSE) | Texte de la licence CC BY 4.0 |
 
