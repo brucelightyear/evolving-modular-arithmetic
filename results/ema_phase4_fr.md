@@ -86,6 +86,28 @@ SHA-256 : `482318ab2a7d1ed4705b3ec79e4046c2eaa1744f96e41a5bd47212cac9061111`.
 
 ---
 
+## TRACE-04 · Approfondissement statistique (au-delà de l'anecdote unique)
+
+**Question.** TRACE-02/03 ne repose que sur **un seul** triplet d'entrées. La transition brutale observée (divergence, puis perte rapide de la structure « pas constant ») est-elle une propriété stable, ou un artefact de ce triplet précis ? Peut-on en plus prédire **exactement** la ronde de divergence à partir de la position de l'octet qui diffère ?
+
+**Données.** 1000 triplets aléatoires (graine fixée pour reproductibilité), chacun : un message de base aléatoire de 40 octets, et un octet à une position aléatoire $b\in[0,40)$ remplacé par une progression arithmétique entière à 3 termes (pas aléatoire, sans repli modulo 256, pour isoler l'effet du mélange non linéaire de tout artefact de repli).
+
+**Méthode.** `src/exp_trace04_diffusion_onset.py`, réutilise `compress_with_trace`/`sha256_block` de TRACE-02/03 sans les modifier.
+
+```bash
+python src/exp_trace04_diffusion_onset.py --trials 1000
+```
+
+SHA-256 : `40fd3b8ab7e4da8d9d803eecf232a515fbd16299f08fe48184fac48e6d121d58`.
+
+**Résultat.**
+1. **Prédiction exacte vérifiée sans contre-exemple sur 1000 essais** : la ronde de première divergence du registre `a` est exactement $\lfloor b/4\rfloor+1$ (indice du mot de message contenant l'octet, décalé de 1 pour l'état initial). Ceci découle directement de la structure de la fonction de compression (la ronde $t$ n'utilise que $w[t]$ et les registres de la ronde précédente) et n'est pas une tendance statistique mais une identité vérifiable.
+2. **Distribution du délai avant perte de structure** (ronde où le nombre de modules à « pas constant » tombe à ≤10 % de 44, à partir de la ronde de divergence) : **93,8 % des essais perdent la structure exactement 1 ronde après la divergence** (938/1000), 5,3 % dès la ronde de divergence elle-même, 0,9 % deux rondes après. Moyenne 0,96, médiane 1, écart-type 0,25.
+
+**Conclusion.** **Confirme et quantifie** ce que TRACE-02/03 ne faisait qu'illustrer sur un cas : ce n'est pas un artefact du triplet original — c'est une propriété stable et étroitement concentrée (perte de structure en 1 ronde dans >9 cas sur 10), et la ronde de divergence elle-même est prédictible exactement, pas seulement observable après coup.
+
+---
+
 ## R03 · Axe C, spectre et changements d'échelle
 
 **Question.** Le spectre discret de l'indicatrice des positions libres correspond-il exactement à la somme de Ramanujan $c_{P_k}(k')=\sum_{d\mid\gcd(k',P_k)}d\,\mu(P_k/d)$, et quelles fréquences dominent ?
@@ -255,4 +277,5 @@ SHA-256 de `lab.py` : `c24b9afb0f46cb73aff160c06e9bcfcca2ea145d9e501fb603a3ae26c
 - **Les limites ont été documentées explicitement**, pas masquées : coût de représentation sans gain (C01 naïf), seuil de rentabilité de la roue (C04), biais expliqués (C05, F02/F04), signal réductible au crible (F01-F05), mal-conditionnement numérique (R05), portée manquante (Mellin en R03, Lean non commencé).
 - **Le laboratoire reproductible (LAB) est en place** : une commande (`python src/lab.py`) rejoue résultat positif, recherche de contre-exemple, référence CPU et essai GPU, avec export JSON complet (`results/lab_run.json`).
 - **R05 a été étendu de $k=6$ à $k=12$** avec une méthode numériquement robuste (moindres carrés directs par SVD, sans équations normales) : la distance optimisée continue de décroître régulièrement, la distance imposée (Möbius) non — mais cette base (diviseurs d'un primoriel) n'est pas la suite classique de Báez-Duarte, donc ce résultat ne porte pas sur RH.
-- **Reste ouvert** : LEAN (bloqué par l'absence de toolchain — décision utilisateur requise avant d'installer), le volet Mellin de R03, l'extension de R05 au-delà de $k=12$ (faisable, budget de calcul croissant), MINI-04-06/TRACE au-delà du premier essai, F06-F08 (sans objet tant que F01-F05 n'ont pas produit de règle candidate), et bien sûr toute piste vers RH elle-même — qui, comme le dépôt le précise dès sa page d'accueil, n'est ni revendiquée ni visée par ce travail.
+- **TRACE a été approfondi (TRACE-04)** : 1000 essais aléatoires remplacent l'anecdote unique de TRACE-02/03 — la ronde de divergence se prédit exactement, et la perte de structure survient 1 ronde après dans 93,8 % des cas (distribution serrée, pas un point isolé).
+- **Reste ouvert** : LEAN (bloqué par l'absence de toolchain — décision utilisateur requise avant d'installer), le volet Mellin de R03, l'extension de R05 au-delà de $k=12$ (faisable, budget de calcul croissant), MINI-04-06 au-delà du premier essai, F06-F08 (sans objet tant que F01-F05 n'ont pas produit de règle candidate), et bien sûr toute piste vers RH elle-même — qui, comme le dépôt le précise dès sa page d'accueil, n'est ni revendiquée ni visée par ce travail.
