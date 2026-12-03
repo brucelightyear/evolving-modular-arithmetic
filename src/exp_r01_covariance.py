@@ -54,6 +54,28 @@ def run_primary():
     print("Les 30 fenêtres de longueur 30 retrouvent exactement la valeur pleine période (vérifié par assert).")
 
 
+def run_length_sweep(d=6, e=10, span=90):
+    """Balaie L=1..span (au lieu de ppcm+-1 seulement) pour situer les
+    longueurs les plus favorables (erreur nulle, multiples du ppcm) et les
+    plus défavorables (maxima locaux de l'erreur) entre deux multiples."""
+    lcm = d*e // math.gcd(d, e)
+    ref = full_period_value(d, e)
+    _, rows = sweep(d, e, range(1, span+1))
+    favorable = [L for L, err in rows if err == 0]
+    worst = max(rows, key=lambda r: r[1])
+    print(f"\nBalayage étendu L=1..{span} (d={d}, e={e}, ppcm={lcm}) :")
+    print(f"  Longueurs favorables (erreur nulle) : {favorable}")
+    print(f"  Longueur la plus défavorable : L={worst[0]}, erreur max = {worst[1]} ({float(worst[1]):.6f})")
+    non_zero_errs = [(L, err) for L, err in rows if err > 0]
+    worst_local_maxima = []
+    for i in range(1, len(non_zero_errs)-1):
+        L, err = non_zero_errs[i]
+        if err >= non_zero_errs[i-1][1] and err >= non_zero_errs[i+1][1]:
+            worst_local_maxima.append((L, err))
+    print(f"  Maxima locaux entre deux multiples du ppcm : {[(L, float(e)) for L, e in worst_local_maxima]}")
+    return favorable, worst, rows
+
+
 def run_extension():
     ps = first_primes(4)  # 2,3,5,7 -> 210
     P = math.prod(ps)
@@ -78,5 +100,6 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__)
     ap.parse_args()
     run_primary()
+    run_length_sweep()
     run_extension()
     print('\nConclusion : reproduit exactement sur domaine fini (période complète) ; voir rapport pour les écarts hors période.')
