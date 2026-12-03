@@ -28,10 +28,13 @@ Integers are organized in a modular framework whose dimensions evolve over time.
 | --- | --- |
 | [`research/evolving_modular_arithmetic_en.md`](research/evolving_modular_arithmetic_en.md) | Full research notebook (English) |
 | [`research/evolving_modular_arithmetic_fr.md`](research/evolving_modular_arithmetic_fr.md) | Full research notebook (French, original version) |
-| [`src/modular_research.py`](src/modular_research.py) | Python prototype: exact verification of the identities and a Möbius exploration |
+| [`src/modular_research.py`](src/modular_research.py) | Python prototype: exact verification of the identities (CPU) and a Möbius exploration (CPU or GPU via optional CuPy) |
+| [`src/exp_c02_wheel.py`](src/exp_c02_wheel.py) | Experiment C02: recursive prime generation by the "smallest free integer" rule, cross-checked against an independent sieve |
+| [`src/exp_r01_covariance.py`](src/exp_r01_covariance.py) | Experiment R01: local covariance on finite windows vs. the full-period closed form |
 | [`hypothesis/ema_research_hypotheses_en.md`](hypothesis/ema_research_hypotheses_en.md) | Research hypotheses H1–H4: statements, verification protocols, validation/refutation criteria and current status (English) |
 | [`hypothesis/ema_research_hypotheses_fr.md`](hypothesis/ema_research_hypotheses_fr.md) | Research hypotheses H1–H4 (French) |
 | [`results/ema_validation_results_en.md`](results/ema_validation_results_en.md) | Validation report (November 28, 2026): 2,381 computational checks, all passed, plus Möbius scan up to 10⁶ (English) |
+| [`results/ema_phase1_fr.md`](results/ema_phase1_fr.md) | Phase 1 experimentation report (December 3, 2026): reflection identity, prime generation, local covariance (French) |
 | [`CITATION.cff`](CITATION.cff) | Citation metadata |
 | [`LICENSE`](LICENSE) | CC BY 4.0 license text |
 
@@ -39,7 +42,7 @@ The two notebooks have the same content and the same 18-section structure. Mathe
 
 ### Running the prototype
 
-You need Python 3.10 or later. The prototype uses only the standard library, so there is nothing to install.
+You need Python 3.10 or later. The prototype uses only the standard library, so there is nothing to install for `verify`.
 
 ```bash
 # Exact verification of the modular identities over complete primorial periods (k = 1..8, default 7)
@@ -51,7 +54,21 @@ python src/modular_research.py scan --limit 1000000 --epsilon 0.05
 
 Output is semicolon-separated, so you can import it into a spreadsheet or a notebook. The program's messages are in French. Section 11 of the notebooks explains the results and reproduces them in tables. The full output of a reference run (Python 3.13.5), with the scorecard and the SHA-256 of the script, is in [`results/ema_validation_results_en.md`](results/ema_validation_results_en.md).
 
-Note: `verify --k 8` runs through 9,699,690 integers and can take a long time.
+Note: `verify --k 8` runs through 9,699,690 integers and can take a long time. `verify` uses exact arbitrary-precision arithmetic (`Fraction`), so it stays on CPU.
+
+#### Optional GPU acceleration for `scan`
+
+`scan` (sieve, Möbius signatures, M(x)) is embarrassingly parallel and can run on an NVIDIA GPU via [CuPy](https://cupy.dev/), using one fused CUDA kernel per block of integers instead of per-element Python loops. On an RTX 5070 Ti this is roughly 30–40× faster than the pure-Python path at a limit of 10⁸, which is what makes limits of 10⁹–10¹⁰+ practical to explore.
+
+```bash
+pip install cupy-cuda12x   # pick the wheel matching your CUDA toolkit; see https://docs.cupy.dev/en/stable/install.html
+
+python src/modular_research.py scan --limit 1000000000 --backend auto   # default: GPU if CuPy/CUDA is available, else CPU
+python src/modular_research.py scan --limit 1000000000 --backend gpu    # force GPU, error out if unavailable
+python src/modular_research.py scan --limit 1000000000 --backend cpu    # force the pure-Python path
+```
+
+`--gpu-block` (default 2²⁴ integers) controls the GPU block size; lower it if you run out of GPU memory at very large limits. The GPU path produces byte-identical integer columns and 9-decimal-identical float columns compared to the CPU path — it is not an approximation, just a faster computation of the same exact identities. CuPy is entirely optional: without it, `--backend auto` (the default) transparently falls back to CPU.
 
 ### License and attribution
 
@@ -91,10 +108,13 @@ Les entiers sont organisés dans un référentiel modulaire dont les dimensions 
 | --- | --- |
 | [`research/evolving_modular_arithmetic_fr.md`](research/evolving_modular_arithmetic_fr.md) | Cahier de recherche complet (français, version originale) |
 | [`research/evolving_modular_arithmetic_en.md`](research/evolving_modular_arithmetic_en.md) | Cahier de recherche complet (anglais) |
-| [`src/modular_research.py`](src/modular_research.py) | Prototype Python : vérification exacte des identités et exploration de Möbius |
+| [`src/modular_research.py`](src/modular_research.py) | Prototype Python : vérification exacte des identités (CPU) et exploration de Möbius (CPU ou GPU via CuPy optionnel) |
+| [`src/exp_c02_wheel.py`](src/exp_c02_wheel.py) | Expérience C02 : génération récursive des premiers par la règle du « plus petit entier libre », comparée à un crible indépendant |
+| [`src/exp_r01_covariance.py`](src/exp_r01_covariance.py) | Expérience R01 : covariance locale sur fenêtres finies, comparée à la forme close de période complète |
 | [`hypothesis/ema_research_hypotheses_fr.md`](hypothesis/ema_research_hypotheses_fr.md) | Hypothèses de recherche H1 à H4 : énoncés, protocoles de vérification, critères de validation ou de réfutation et statut actuel (français) |
 | [`hypothesis/ema_research_hypotheses_en.md`](hypothesis/ema_research_hypotheses_en.md) | Hypothèses de recherche H1 à H4 (anglais) |
 | [`results/ema_validation_results_en.md`](results/ema_validation_results_en.md) | Rapport de validation (28 novembre 2026) : 2 381 vérifications calculatoires, toutes réussies, et exploration de Möbius jusqu'à 10⁶ (en anglais) |
+| [`results/ema_phase1_fr.md`](results/ema_phase1_fr.md) | Rapport d'expérimentation phase 1 (3 décembre 2026) : identité de réflexion, génération des premiers, covariance locale (français) |
 | [`CITATION.cff`](CITATION.cff) | Métadonnées de citation |
 | [`LICENSE`](LICENSE) | Texte de la licence CC BY 4.0 |
 
@@ -102,7 +122,7 @@ Les deux cahiers ont le même contenu et la même structure en 18 sections. La n
 
 ### Exécuter le prototype
 
-Il faut Python 3.10 ou une version ultérieure. Le prototype n'utilise que la bibliothèque standard : il n'y a rien à installer.
+Il faut Python 3.10 ou une version ultérieure. Le prototype n'utilise que la bibliothèque standard : il n'y a rien à installer pour `verify`.
 
 ```bash
 # Vérification exacte des identités modulaires sur des périodes primorielles complètes (k = 1..8, 7 par défaut)
@@ -114,7 +134,21 @@ python src/modular_research.py scan --limit 1000000 --epsilon 0.05
 
 Les résultats sont séparés par des points-virgules et s'importent facilement dans un tableur ou un notebook. La section 11 des cahiers explique les résultats et les reproduit sous forme de tableaux. La sortie complète d'une exécution de référence (Python 3.13.5), avec le tableau de vérification et l'empreinte SHA-256 du script, se trouve dans [`results/ema_validation_results_en.md`](results/ema_validation_results_en.md).
 
-Remarque : `verify --k 8` parcourt 9 699 690 entiers et peut être long.
+Remarque : `verify --k 8` parcourt 9 699 690 entiers et peut être long. `verify` repose sur l'arithmétique exacte à précision arbitraire (`Fraction`) et reste donc sur CPU.
+
+#### Accélération GPU optionnelle pour `scan`
+
+`scan` (crible, signatures de Möbius, M(x)) est massivement parallélisable et peut tourner sur un GPU NVIDIA via [CuPy](https://cupy.dev/), avec un seul noyau CUDA fusionné par bloc d'entiers plutôt que des boucles Python élément par élément. Sur une RTX 5070 Ti, c'est environ 30 à 40 fois plus rapide que le chemin Python pur à une limite de 10⁸, ce qui rend explorables des limites de 10⁹–10¹⁰ et plus.
+
+```bash
+pip install cupy-cuda12x   # choisissez le paquet correspondant à votre toolkit CUDA ; voir https://docs.cupy.dev/en/stable/install.html
+
+python src/modular_research.py scan --limit 1000000000 --backend auto   # défaut : GPU si CuPy/CUDA est disponible, sinon CPU
+python src/modular_research.py scan --limit 1000000000 --backend gpu    # force le GPU, erreur si indisponible
+python src/modular_research.py scan --limit 1000000000 --backend cpu    # force le chemin Python pur
+```
+
+`--gpu-block` (2²⁴ entiers par défaut) règle la taille des blocs GPU ; réduisez-la si la mémoire GPU manque à très grande limite. Le chemin GPU produit des colonnes entières identiques au bit et des colonnes flottantes identiques à 9 décimales par rapport au chemin CPU : ce n'est pas une approximation, seulement un calcul plus rapide des mêmes identités exactes. CuPy est entièrement optionnel : sans lui, `--backend auto` (le défaut) retombe de façon transparente sur le CPU.
 
 ### Licence et attribution
 
