@@ -148,7 +148,42 @@ SHA-256 : `2e601153af14f5753fff8d7a3c432cb517797c7429ed98be0a3749173ce2c1c6`.
 
 Les deux quadratures donnent des distances cohérentes à ±0,005 à chaque $k$ (stabilité confirmée pour la valeur de distance elle-même, malgré le conditionnement). Les coefficients imposés **n'améliorent pas** l'approximation quand $k$ croît (distance stagnant/légèrement croissante autour de 1,0) ; les coefficients optimisés **s'améliorent** régulièrement (1,07→0,26→…→0,138). Mais le conditionnement de la matrice de Gram explose de façon catastrophique : à $k=5$ et $k=6$, il dépasse largement l'inverse de la précision flottante double ($\sim10^{16}$), ce qui signifie que le vecteur de coefficients optimisés lui-même n'a **aucun chiffre significatif fiable** à ces tailles — seule la valeur de la distance minimale (qui reste stable malgré cela, car le fond d'un creux quadratique presque plat est bien approché même quand sa position horizontale ne l'est pas) peut être retenue avec confiance.
 
-**Conclusion.** **Reproduit et quantifié** sur ce premier essai : écart net entre coefficients imposés (stagnants) et optimisés (décroissants), **et** mise en évidence explicite de l'obstruction numérique classique de ce type de calcul (quasi-colinéarité croissante de la base), conforme à ce que demande le programme (« conditionnement numérique »). Rien ici ne prouve ni ne réfute RH : la question de savoir si la distance optimisée tend vers 0 quand $k\to\infty$ (équivalent à RH par Báez-Duarte) reste ouverte, et le mal-conditionnement interdit d'étendre ce calcul naïvement à de plus grands $k$ sans une méthode numérique plus robuste (ex. orthogonalisation, précision étendue).
+**Conclusion.** **Reproduit et quantifié** sur ce premier essai : écart net entre coefficients imposés (stagnants) et optimisés (décroissants), **et** mise en évidence explicite de l'obstruction numérique classique de ce type de calcul (quasi-colinéarité croissante de la base), conforme à ce que demande le programme (« conditionnement numérique »). Rien ici ne prouve ni ne réfute RH : la question de savoir si la distance optimisée tend vers 0 quand $k\to\infty$ reste ouverte à ce stade, et le mal-conditionnement interdit d'étendre ce calcul naïvement à de plus grands $k$ sans une méthode numérique plus robuste (ex. orthogonalisation, précision étendue).
+
+---
+
+## R05 (suite) · Extension robuste à $k>6$
+
+**Question.** Le mal-conditionnement de R05 ci-dessus vient-il du problème lui-même ou de la méthode (équations normales $G=A^TA$, qui élève le conditionnement au carré et a nécessité un tableau $\mu$ de taille $P_k$, infaisable dès $k\gtrsim10$) ? Une méthode numériquement robuste permet-elle d'aller au-delà de $k=6$, et que devient alors la distance optimisée ?
+
+**Méthode.** Réécriture de `src/exp_r05_nyman_beurling.py` :
+1. $\mu(n)$ pour un diviseur $n$ de $P_k$ est lu directement sur le signe déjà produit par `signed_divisors` (tout diviseur y est sans facteur carré par construction) — plus besoin de cribler un tableau de taille $P_k$.
+2. Le problème est résolu en moindres carrés **directement sur la matrice de quadrature** $A$ (colonnes $\rho_n(u_i)\cdot\sqrt{\text{densité}_i\cdot\text{poids trapèze}_i}$) via SVD (`numpy.linalg.lstsq`), sans jamais former $G=A^TA$. La distance imposée devient une simple évaluation $\lVert Ac_{\text{imposé}}-b\rVert$ (aucune inversion) ; $\mathrm{cond}(A)=\sqrt{\mathrm{cond}(G)}$ est rapporté, ainsi que le rang numérique retenu par la SVD.
+
+```bash
+python src/exp_r05_nyman_beurling.py --kmax 12
+```
+
+SHA-256 : `fa2a0840be81246cda48269c23a7e83309bac897f5ee585cf2089d65944999d4`.
+
+**Résultat.** Exécution complète en 26,7 s (cumulé $k=2..12$) :
+
+| k | diviseurs | dist. imposée | dist. optimisée | cond(A) | rang retenu |
+|---|---|---|---|---|---|
+| 6 | 64 | 1,072 | 0,129 | 1,09×10¹⁶ | 42/64 |
+| 7 | 128 | 1,078 | 0,104 | 1,10×10¹⁶ | 55/128 |
+| 8 | 256 | 1,082 | 0,092 | 1,11×10¹⁶ | 68/256 |
+| 9 | 512 | 1,085 | 0,082 | 1,11×10¹⁶ | 80/512 |
+| 10 | 1024 | 1,087 | 0,077 | 1,12×10¹⁶ | 89/1024 |
+| 11 | 2048 | 1,089 | 0,074 | 1,12×10¹⁶ | 97/2048 |
+| 12 | 4096 | 1,091 | 0,069 | 1,13×10¹⁶ | 104/4096 |
+
+Les deux quadratures indépendantes restent cohérentes à chaque $k$ (écart ≤0,003), comme en Phase 4 R05. Trois constats :
+- **La distance optimisée continue de décroître régulièrement** (0,129→0,069 de $k=6$ à $k=12$), sans signe de plancher sur ce domaine.
+- **La distance imposée (coefficients de Möbius) ne décroît pas** ; elle augmente même très légèrement (1,072→1,091). Le choix $c_n=\mu(n)/n$ n'est donc **pas** celui qui exploite le mieux cette base précise, contrairement à l'intuition tirée de la théorie classique (qui porte sur la base $\{1,...,N\}$, pas sur les seuls diviseurs d'un primoriel).
+- **Le rang numérique retenu par la SVD stagne bien en-dessous de la dimension** (104 sur 4096 à $k=12$) : la grande majorité des diviseurs ajoutés sont quasi-colinéaires dans la fenêtre de quadrature testée ($u\in[1,400]$) — attendu, car pour $n>u_{\max}$, $\rho_n(u)=\mathrm{frac}(u/n)=u/n$ est presque linéaire sur toute la fenêtre, donc presque proportionnel entre grands $n$. Le conditionnement élevé de $A$ (≈$10^{16}$, donc $\mathrm{cond}(G)\approx10^{32}$) reflète cette quasi-colinéarité, pas une erreur de calcul ; la SVD la gère proprement (tronque les directions non significatives) au lieu de produire un résultat non fiable.
+
+**Conclusion.** **La méthode (pas seulement les données) était le facteur limitant** : en évitant les équations normales et le tableau $\mu$ matérialisé, le calcul s'étend sans effort de $k=6$ à $k=12$ (×64 diviseurs) en moins de 30 secondes, avec un résultat numériquement défendable à chaque étape (rang et conditionnement rapportés, pas masqués). **Portée explicitement limitée** : cette base (diviseurs de $P_k$, ensemble fini et clairsemé) **n'est pas** la suite classique de Báez-Duarte ($n=1,\ldots,N$, tous les entiers) — une distance optimisée qui décroît ici ne reproduit donc pas, même partiellement, l'équivalence de Báez-Duarte avec RH ; c'est une observation sur une base restreinte inspirée d'EMA, pas une instance du critère classique. Aller plus loin ($k=13$ et au-delà) est possible avec cette méthode mais demande un budget de calcul croissant d'un facteur ~4 par $k$ (SVD sur une matrice dont la largeur double) ; non poursuivi ici au-delà de $k=12$ par choix d'arrêt raisonnable, pas par obstruction numérique.
 
 ---
 
@@ -219,4 +254,5 @@ SHA-256 de `lab.py` : `c24b9afb0f46cb73aff160c06e9bcfcca2ea145d9e501fb603a3ae26c
 - **Tout ce qui pouvait être vérifié exhaustivement sur un domaine fini l'a été**, avec contrôle indépendant systématique (crible, Legendre, hashlib, quadrature double).
 - **Les limites ont été documentées explicitement**, pas masquées : coût de représentation sans gain (C01 naïf), seuil de rentabilité de la roue (C04), biais expliqués (C05, F02/F04), signal réductible au crible (F01-F05), mal-conditionnement numérique (R05), portée manquante (Mellin en R03, Lean non commencé).
 - **Le laboratoire reproductible (LAB) est en place** : une commande (`python src/lab.py`) rejoue résultat positif, recherche de contre-exemple, référence CPU et essai GPU, avec export JSON complet (`results/lab_run.json`).
-- **Reste ouvert** : LEAN (bloqué par l'absence de toolchain — décision utilisateur requise avant d'installer), le volet Mellin de R03, l'extension de R05 à $k>6$ avec une méthode numériquement robuste, MINI-04-06/TRACE au-delà du premier essai, F06-F08 (sans objet tant que F01-F05 n'ont pas produit de règle candidate), et bien sûr toute piste vers RH elle-même — qui, comme le dépôt le précise dès sa page d'accueil, n'est ni revendiquée ni visée par ce travail.
+- **R05 a été étendu de $k=6$ à $k=12$** avec une méthode numériquement robuste (moindres carrés directs par SVD, sans équations normales) : la distance optimisée continue de décroître régulièrement, la distance imposée (Möbius) non — mais cette base (diviseurs d'un primoriel) n'est pas la suite classique de Báez-Duarte, donc ce résultat ne porte pas sur RH.
+- **Reste ouvert** : LEAN (bloqué par l'absence de toolchain — décision utilisateur requise avant d'installer), le volet Mellin de R03, l'extension de R05 au-delà de $k=12$ (faisable, budget de calcul croissant), MINI-04-06/TRACE au-delà du premier essai, F06-F08 (sans objet tant que F01-F05 n'ont pas produit de règle candidate), et bien sûr toute piste vers RH elle-même — qui, comme le dépôt le précise dès sa page d'accueil, n'est ni revendiquée ni visée par ce travail.
