@@ -122,7 +122,39 @@ SHA-256 : `5e8c0170adfc36c9744431755f3601fd3b42daa50ce03c885d60fa30e8c164b6`.
 
 **Résultat.** Accord **exact** (écart maximal $7{,}4\times10^{-11}$, pur bruit flottant) entre le DFT direct et la somme de Ramanujan, pour $k=4$ ($P=210$) et $k=5$ ($P=2310$). Les fréquences de plus grande amplitude sont systématiquement $k'=P/2$ (amplitude $=\varphi(P)$, la plus grande), puis $k'=P/3$, et plus généralement tout $k'$ tel que $\gcd(k',P)$ est un grand diviseur de $P$ — conséquence directe de la formule de Ramanujan, pas une découverte nouvelle.
 
-**Conclusion.** **Démontré** (identité classique, confirmée exactement) pour le volet DFT/Ramanujan. **Portée limitée** : le volet « identité de Mellin du cahier » (lien $\log p$ / fonction zêta) n'a pas été testé — il demande les définitions précises du cahier de recherche, non chargées dans cette session. Reste ouvert.
+**Conclusion.** **Démontré** (identité classique, confirmée exactement) pour le volet DFT/Ramanujan. Le volet Mellin (ci-dessous) a depuis été reçu et testé.
+
+---
+
+## R03 (suite) · Volet Mellin du cahier (section 8.4)
+
+**Question.** Le cahier (section 8.4, fourni par l'utilisateur) énonce une identité analytique reliant $R_k$ et $\zeta$ :
+
+$$\int_0^\infty R_k(x)\,x^{-s-1}\,dx=-\frac{\zeta(s)}s\prod_{j=1}^k(1-p_j^{-s})\qquad(0<\mathrm{Re}(s)<1),$$
+
+où $R_k(x)=\sum_{d\mid P_k}\mu(d)\{x/d\}$ (définition déjà utilisée en R01/R02/R06). Cette identité est déjà démontrée algébriquement dans le cahier — la question ici est de la vérifier numériquement de façon indépendante, et notamment de vérifier que les zéros non triviaux de $\zeta$ dans la bande annulent bien la transformée.
+
+**Méthode.** `src/exp_r03b_mellin_identity.py`. $R_k$ est périodique de période $P_k$ mais pas à moyenne nulle ($\mathbb E[R_k]=-D_k/2$), donc tronquer l'intégrale à une borne finie $X_{\max}$ convergerait trop lentement en précision pour $\mathrm{Re}(s)$ proche de 0 (il faudrait $X_{\max}\sim10^{15}$ pour $\mathrm{Re}(s)=0{,}1$ à $10^{-15}$). On resomme donc exactement la série des périodes via la fonction zêta de Hurwitz, convergente ordinairement ici ($\mathrm{Re}(s+1)\in(1,2)$, sans prolongement analytique à justifier) :
+
+$$\int_0^\infty R_k(x)x^{-s-1}dx=P_k^{-s-1}\int_0^{P_k}R_k(y)\,\zeta(s+1,y/P_k)\,dy.$$
+
+$R_k$ étant linéaire par morceaux (pente $D_k$) sur chaque intervalle entier, les $P_k+1$ bornes entières sont fournies à `mpmath.quad` comme points de subdivision (intégrande lisse sur chaque sous-intervalle).
+
+```bash
+python src/exp_r03b_mellin_identity.py --kmax 4 --dps 30 --kmax-zero 2 --dps-zero 40
+```
+
+SHA-256 : `9cb31714ebf3de453abf878eace0da595450c627f1a7c56bb8ef2b674318d35d`.
+
+**Résultat.** Exécution complète en 5 min 45 s.
+
+*Contrôle général* ($k=1..4$, $s=0{,}3$ ; $0{,}5$ ; $0{,}7$ ; $0{,}6{+}5i$ ; $0{,}3{-}8i$, 30 chiffres décimaux) : l'écart relatif $|{\rm LHS}-{\rm RHS}|/|{\rm RHS}|$ est inférieur à $10^{-15}$ pour 4 des 5 valeurs de $s$ à chaque $k$ testé, et reste petit mais systématiquement plus grand pour $s=0{,}7$ (environ $4$–$6\times10^{-11}$, stable à travers $k$) — $s=0{,}7$ est le point le plus proche de la frontière $\mathrm{Re}(s)=1$ de la bande, où la singularité intégrable en $y\to0$ ($R_k(y)\zeta(s{+}1,y/P_k)\sim D_k\,y^{-s}$) est la plus forte ; le degré de quadrature par défaut la résout un peu moins bien, mais sans jamais remettre en cause l'accord.
+
+*Démonstration aux zéros non triviaux* ($k=1,2$, 40 chiffres décimaux, degré de quadrature relevé à 12 — nécessaire ici, cf. ci-dessous) : aux deux premiers zéros non triviaux de $\zeta$ (via `mpmath.zetazero`), ${\rm RHS}=0$ exactement (facteur $\zeta(s)=0$), et l'intégrale calculée indépendamment s'annule bien, à $|{\rm LHS}|\approx1$–$4\times10^{-24}$ près (contre des termes intermédiaires d'ordre 1 dans le calcul) — une cancellation correctement reproduite sur près de 24 chiffres, pour les deux premiers $k$ testés.
+
+Point numérique notable : au degré de quadrature par défaut, les deux cas de zéros exacts donnaient une erreur **stagnante autour de $9\times10^{-9}$ quelle que soit la précision `dps`** demandée (20 ou 30 chiffres) — signe que la limite n'était pas la précision flottante mais la richesse de la règle de quadrature elle-même, insuffisante face à l'oscillation de phase de $\zeta(s{+}1,y/P_k)$ pour $\mathrm{Im}(s)\approx14$–$21$ combinée à la singularité en $y\to0$. Relever `maxdegree` à 12 a résolu ce point précisément (passage à $\sim10^{-24}$), au prix d'un coût bien plus élevé par sous-intervalle — d'où sa restriction à $k\le2$ dans ce script.
+
+**Conclusion.** **Vérifié numériquement à haute précision**, pour plusieurs $k$ et plusieurs $s$ réels et complexes dans la bande, y compris aux deux premiers zéros non triviaux exacts de $\zeta$ où l'identité prédit — et où l'on observe — une annulation. Comme pour R05, la limite rencontrée (degré de quadrature insuffisant à l'approche d'un zéro exact) a été diagnostiquée précisément plutôt que masquée, et résolue pour les cas testés. L'identité elle-même reste ce que le cahier l'annonce : un lien structurel exact entre les zéros de la transformée et ceux de $\zeta$ dans la bande, pas une localisation de ces zéros — ce volet ne porte donc toujours pas sur RH.
 
 ---
 
@@ -303,8 +335,9 @@ SHA-256 de `lab.py` : `c24b9afb0f46cb73aff160c06e9bcfcca2ea145d9e501fb603a3ae26c
 
 - **Tout ce qui pouvait être démontré a été démontré** : réflexion (C03), récurrence (R02), somme de Ramanujan (R03), réduction de $E(x)$ (R06), CRT polynomial (ALG).
 - **Tout ce qui pouvait être vérifié exhaustivement sur un domaine fini l'a été**, avec contrôle indépendant systématique (crible, Legendre, hashlib, quadrature double).
-- **Les limites ont été documentées explicitement**, pas masquées : coût de représentation sans gain (C01 naïf), seuil de rentabilité de la roue (C04), biais expliqués (C05, F02/F04), signal réductible au crible (F01-F05), mal-conditionnement numérique (R05), portée manquante (Mellin en R03, Lean non commencé).
+- **Les limites ont été documentées explicitement**, pas masquées : coût de représentation sans gain (C01 naïf), seuil de rentabilité de la roue (C04), biais expliqués (C05, F02/F04), signal réductible au crible (F01-F05), mal-conditionnement numérique (R05), limite du degré de quadrature près des zéros exacts de zêta (Mellin en R03).
 - **Le laboratoire reproductible (LAB) est en place** : une commande (`python src/lab.py`) rejoue résultat positif, recherche de contre-exemple, référence CPU et essai GPU, avec export JSON complet (`results/lab_run.json`).
 - **R05 a été étendu de $k=6$ à $k=14$** (16 384 diviseurs) avec une méthode numériquement robuste (moindres carrés directs par SVD, sans équations normales) : la distance optimisée continue de décroître régulièrement, la distance imposée (Möbius) non — mais cette base (diviseurs d'un primoriel) n'est pas la suite classique de Báez-Duarte, donc ce résultat ne porte pas sur RH. Le mur de précision flottante ($\mathrm{cond}(A)\approx10^{16}$) est désormais caractérisé explicitement : atteint dès $k=5$ (pas $k=12$), plat ensuite, confirmé par un second seuil de rang indépendant — pousser plus loin n'apporterait rien sans précision étendue.
 - **TRACE a été approfondi (TRACE-04)** : 1000 essais aléatoires remplacent l'anecdote unique de TRACE-02/03 — la ronde de divergence se prédit exactement, et la perte de structure survient 1 ronde après dans 93,8 % des cas (distribution serrée, pas un point isolé).
-- **Reste ouvert** : LEAN (bloqué par l'absence de toolchain — décision utilisateur requise avant d'installer), le volet Mellin de R03 (définitions du cahier non disponibles dans cette session), MINI-04-06 au-delà du premier essai, F06-F08 (sans objet tant que F01-F05 n'ont pas produit de règle candidate), et bien sûr toute piste vers RH elle-même — qui, comme le dépôt le précise dès sa page d'accueil, n'est ni revendiquée ni visée par ce travail.
+- **Le volet Mellin de R03 (section 8.4 du cahier) a été reçu et testé** : l'identité $\int_0^\infty R_k(x)x^{-s-1}dx=-\zeta(s)/s\prod(1-p_j^{-s})$ est vérifiée numériquement à haute précision pour plusieurs $k$ et $s$ réels/complexes dans la bande critique, y compris aux deux premiers zéros non triviaux exacts de $\zeta$ (annulation reproduite à ${\sim}10^{-24}$ près) — un lien structurel exact entre les zéros de la transformée et ceux de $\zeta$, mais pas une localisation de ces zéros, donc toujours pas une piste vers RH.
+- **Reste ouvert** : LEAN (bloqué par l'absence de toolchain — décision utilisateur requise avant d'installer), MINI-04-06 au-delà du premier essai, F06-F08 (sans objet tant que F01-F05 n'ont pas produit de règle candidate), et bien sûr toute piste vers RH elle-même — qui, comme le dépôt le précise dès sa page d'accueil, n'est ni revendiquée ni visée par ce travail.

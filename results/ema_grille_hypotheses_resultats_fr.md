@@ -33,6 +33,7 @@
 | R01 | Covariance locale de $(n\bmod d)/d,(n\bmod e)/e$ : retrouve-t-on la valeur de pleine période sur fenêtre complète, et comment l'erreur se comporte-t-elle hors période ? | Exact sur fenêtres complètes ; erreur décroît avec $L$, jamais au-dessus de la borne $3\min(1,\mathrm{ppcm}/L)$ testée (0 contre-exemple sur domaine étendu, cf. aussi LAB). | ✅ Vérifié | Phases 1–2 |
 | R02 | Récurrence $R_{k+1}(x)=R_k(x)-R_k(x/q)$ lors de l'ajout d'une dimension. | Démontré par inclusion-exclusion + périodicité exacte de $R_k$ ; vérifié exhaustivement sur 6 périodes complètes. | ✅ Démontré | Phase 2 |
 | R03 | Le spectre discret de l'indicatrice coprime-à-$P_k$ coïncide-t-il avec la somme de Ramanujan ? | Identité confirmée exactement (écart = erreur flottante FFT seule). | ✅ Démontré | Phase 4 |
+| R03-Mellin | Identité du cahier (8.4) $\int_0^\infty R_k(x)x^{-s-1}dx=-\zeta(s)/s\prod(1-p_j^{-s})$, $0<\mathrm{Re}(s)<1$. | Vérifiée numériquement (mpmath, résolution par zêta de Hurwitz) pour $k=1..4$ et plusieurs $s$ réels/complexes (écart relatif $<10^{-10}$), et aux deux premiers zéros non triviaux exacts de $\zeta$ (annulation reproduite à ${\sim}10^{-24}$). | ✅ Vérifié | Phase 4 (suite) |
 | R04 | Que devient l'annulation en $\sqrt x$ de $M(x)$ quand $\mu$ est tronqué aux $k$ premiers facteurs ? | Troncature **détruit** l'annulation (max normalisé ×100) ; $\mu$ complet ≈ témoin mélangé (marche aléatoire), $\mu_k$ tronqué croît quasi-linéairement. | 🔢 Numérique (résultat net) | Phase 4 |
 | R05 | Coefficients de Möbius imposés vs optimisés pour approcher 1 par $\mathrm{frac}(u/n)$, $n\mid P_k$ — et peut-on dépasser $k=6$ de façon robuste, jusqu'où ? | $k\le6$ : mal-conditionnement catastrophique (cond $\sim10^{52}$) des équations normales. **Étendu à $k=14$** (16 384 diviseurs) via SVD directe : distance optimisée décroît régulièrement (0,129→0,061), distance imposée stagne. Mur de précision flottante caractérisé : atteint dès $k=5$, plat ensuite, confirmé par un second seuil de rang indépendant. Portée : base ≠ suite classique de Báez-Duarte. | 🔢 Numérique + ⚠️ limite méthodo. résolue et caractérisée | Phase 4 + suite ×2 |
 | R06 | $E(x)=R_k(x)-[k{-}1+xD_k-\mathrm{Li}(x)]$ se réduit-il à l'erreur classique $\mathrm{Li}(x)-\pi(x)$ ? | Réduction algébrique exacte démontrée ; vérifiée jusqu'à $x=10^7$, contrôle indépendant par crible direct jusqu'à $10^5$. | ✅ Démontré | Phase 4 |
@@ -80,12 +81,12 @@
 
 | Statut | Nombre d'items |
 |---|---|
-| ✅ Démontré / Vérifié | 20 |
+| ✅ Démontré / Vérifié | 21 |
 | ⚠️ Négatif ou nuancé (honnête, documenté) | 7 |
 | 🔢 Numérique sans borne revendiquée | 3 |
 | ⛔ Bloqué / — sans objet | 4 |
-| **Total** | **34** |
+| **Total** | **35** |
 
-**Lecture d'ensemble.** Sur les 34 items du programme, aucun ne constitue un résultat nouveau en théorie des nombres (conclusion de REV) ; la valeur du travail est dans la vérification systématique — exhaustive quand c'était possible, statistiquement puissante sinon (TRACE-04, F02) — et dans la mise en évidence honnête des limites plutôt que leur dissimulation (C01, C04, C05, F02–F05, MINI-03, R05).
+**Lecture d'ensemble.** Sur les 35 items du programme, aucun ne constitue un résultat nouveau en théorie des nombres (conclusion de REV) ; la valeur du travail est dans la vérification systématique — exhaustive quand c'était possible, statistiquement puissante sinon (TRACE-04, F02, R03-Mellin) — et dans la mise en évidence honnête des limites plutôt que leur dissimulation (C01, C04, C05, F02–F05, MINI-03, R05).
 
-**Ce qui reste ouvert** : LEAN (décision utilisateur requise), le volet Mellin de R03 (définitions manquantes), MINI-04–06 au-delà du premier essai, F06–F08 (sans objet tant qu'aucune règle candidate n'émerge). R05 a été poussé à $k=14$ avec le mur de précision flottante caractérisé explicitement (plus un item ouvert en soi — une précision étendue au-delà n'est envisageable qu'au prix d'un calcul bien plus coûteux, pour une question qui ne porte toujours pas sur RH).
+**Ce qui reste ouvert** : LEAN (décision utilisateur requise), MINI-04–06 au-delà du premier essai, F06–F08 (sans objet tant qu'aucune règle candidate n'émerge). R05 a été poussé à $k=14$ et le volet Mellin de R03 a été reçu et vérifié — tous deux avec leur limite numérique caractérisée explicitement plutôt que masquée (mur de précision flottante pour R05 ; degré de quadrature insuffisant près d'un zéro exact pour Mellin), et ni l'un ni l'autre ne porte sur RH.
