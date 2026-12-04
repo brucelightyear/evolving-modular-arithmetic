@@ -2,7 +2,7 @@
 
 **Date d'exécution :** 3 décembre 2026 · Python 3.13.12 (Anaconda) · plateforme Windows 11.
 
-Cette phase suit l'ordre proposé en section 7 : C01, C04, C05, puis C06 à partir des sorties exactes, et démarrage indépendant de F01–F05 et MINI-01–03.
+Cette phase suit l'ordre proposé en section 7 : C01, C04, C05, puis C06 à partir des sorties exactes, et démarrage indépendant de F01–F05.
 
 ---
 
@@ -129,30 +129,6 @@ L'anomalie sur « carré » n'est **pas** un signal EMA : pour $N=p^2$, le rési
 
 **Conclusion.** Conformément à la clause de sortie prévue par le programme : **le signal observé s'explique entièrement par le crible** (F03), et la seule dépendance résiduelle détectée (F02/F04, catégorie « carré ») est elle-même entièrement expliquée par un fait de théorie des nombres antérieur à EMA (résidus quadratiques), pas par le référentiel modulaire évolutif lui-même. F05 confirme le tableau classique : Fermat excelle sur facteurs proches et carrés, échoue sur facteurs éloignés ; Pollard rho est robuste partout sauf (logiquement) sur les témoins premiers ; l'essai de division sur les modules EMA n'aide que lorsqu'un petit facteur est effectivement présent — exactement comme un crible ordinaire. **Documenter cette équivalence est le résultat de ce volet.**
 
----
-
-## MINI-01 à MINI-03 · Transformation miniature (modèle reconstruit)
-
-**Avertissement.** Le script original de transformation miniature n'étant pas présent dans le dépôt (seulement un lien d'archive externe), il a été **reconstruit** à partir de la description du programme : état de 8 bits (deux mots de 4 bits), 256 entrées, réseau de substitution-permutation miniature (S-box 4 bits fixe, mélange des nibbles), rondes 1, 2, 4, 8, et 500 permutations aléatoires témoins. Les résultats ci-dessous portent sur ce modèle reconstruit, pas sur un script antérieur.
-
-**Méthode.** `src/exp_mini01_03_toy_transform.py` : V de Cramér entre la classe d'entrée et la classe de sortie après $r$ rondes, pour chaque module premier isolé (MINI-01), chaque couple de modules (MINI-02) et chaque bit individuel (MINI-03), comparé aux quantiles de 500 permutations aléatoires de même taille.
-
-```bash
-python src/exp_mini01_03_toy_transform.py --controls 500
-```
-
-SHA-256 de `src/exp_mini01_03_toy_transform.py` : `688f6525f934eb3f4312f565b4adb291577bcceac3185395fab824b02716cc76`.
-
-**Résultat MINI-01.** Pour $p=2$, $V=0$ **exactement** aux rondes 1 et 2 (indépendance parfaite entre bit de poids 1 d'entrée et de sortie), puis $V$ reste faible (≤0,047) aux rondes 4 et 8, sous le 50ᵉ centile des témoins. Pour $p\in\{3,5,7,11\}$, $V$ reste à chaque ronde dans la fourchette des 500 permutations témoins (entre le 50ᵉ et le 95ᵉ centile), sans jamais la dépasser de façon marquée — le modèle miniature se comporte, pour ces modules, statistiquement comme une permutation générique.
-
-**Résultat MINI-02.** Les couples de modules suivent le même schéma : $V$ croît mécaniquement avec le produit $pq$ (plus de classes jointes, V de Cramér structurellement plus élevé), mais reste systématiquement proche du 50ᵉ–95ᵉ centile des témoins à chaque ronde, sans anomalie isolée.
-
-**Résultat MINI-03.** En représentation binaire, $V=0$ **exactement pour les 8 bits simultanément** aux rondes 1 et 2 — une propriété plus forte que ce qu'on observe par résidus (où seul $p=2$ atteint $V=0$) : ce choix précis de S-box donne, par construction, un équilibre exact (64/64/64/64 sur les 256 entrées) entre chaque bit d'entrée et chaque bit de sortie après une seule ronde. Aux rondes 4 et 8, les $V$ remontent légèrement (jusqu'à 0,078) mais restent sous le 50ᵉ centile des témoins. Coordonnée redondante identifiée : le bit 0 et le résidu mod 2 portent exactement la même information ; les résidus mod 3, 5, 7, 11 n'ont pas d'équivalent direct en bits isolés.
-
-**Conclusion.** **Reproduit sur le modèle reconstruit**, avec un résultat positif net pour la représentation binaire sur ce choix de S-box (diffusion bit-à-bit parfaite dès une ronde), et un comportement « aussi bon qu'une permutation aléatoire générique » pour les résidus mod 3,5,7,11 — ce qui est le résultat recherché pour un bon diffuseur, mais n'indique aucun avantage spécifique du référentiel EMA sur les bits pour CE modèle précis. Rappel : ces résultats portent sur un modèle reconstruit depuis la description, pas sur le script original absent du dépôt ; MINI-04 à MINI-06 (variation de taille de mots, familles de transformations, coût) restent à ouvrir en phase 4.
-
----
-
 ## Synthèse et suite
 
 - **C01** : le gain de représentation n'existe que combiné à la bonne stratégie d'exploitation (vectorisation) — négatif sinon. Résultat honnête et nuancé.
@@ -160,6 +136,5 @@ SHA-256 de `src/exp_mini01_03_toy_transform.py` : `688f6525f934eb3f4312f565b4adb
 - **C05** : règle de fréquence des SPF confirmée sur intervalle réservé, deux écarts mesurés et entièrement expliqués par des effets classiques (pas de contre-exemple ouvert).
 - **C06** : démonstrateur publié et auto-vérifié.
 - **F01–F05** : conclusion du programme lui-même atteinte — le signal se réduit au crible ; l'unique anomalie résiduelle (carrés) est expliquée par les résidus quadratiques, pas par EMA.
-- **MINI-01–03** : sur le modèle reconstruit, diffusion conforme ou meilleure qu'une permutation témoin générique ; aucune anomalie EMA-spécifique détectée.
 
-Prochaine étape proposée (phase 4 du programme) : R03 à R07 (spectre, Möbius, Nyman–Beurling, biais de comptage, piste de Nicolas), finir MINI-04–06 et ouvrir TRACE-02/03 (reconstruction de trajectoires SHA à partir de la description), puis Lean sur les lemmes déjà dérivés (réflexion de C03, récurrence de R02) et l'extension ALG indépendamment.
+Prochaine étape proposée (phase 4 du programme) : R03 à R07 (spectre, Möbius, Nyman–Beurling, biais de comptage, piste de Nicolas), puis Lean sur les lemmes déjà dérivés (réflexion de C03, récurrence de R02) et l'extension ALG indépendamment.

@@ -21,8 +21,8 @@ dépendance), entraînés sur les mêmes lignes d'exécution et évalués sur de
 programmes totalement inédits :
   A. statistiques usuelles (fréquences par groupe, test du chi² au carré
      contre l'uniforme, moyenne/écart-type des identifiants d'entrée).
-  B. A + mesures de résidus EMA : V de Cramér (réutilisé sans modification
-     depuis exp_mini01_03_toy_transform.py) entre (id mod q) et le groupe
+  B. A + mesures de résidus EMA : V de Cramér (fonction partagée de
+     stats_helpers.py) entre (id mod q) et le groupe
      assigné, pour q dans {2,3,5,7,11} (candidats fixes, le modèle ne sait
      pas lequel, s'il y en a un, porte le biais).
 Témoin simple (non appris) : chi² au carré contre l'uniforme sur les
@@ -47,7 +47,7 @@ import time
 
 import numpy as np
 
-from exp_mini01_03_toy_transform import cramers_v
+from stats_helpers import cramers_v
 
 GROUPS = 13  # premier, distinct de tous les p candidats -> pas de structure CRT triviale
 CANDIDATE_PRIMES = [2, 3, 5, 7, 11]

@@ -82,7 +82,7 @@ from collections import Counter
 
 import numpy as np
 
-from exp_mini01_03_toy_transform import cramers_v
+from stats_helpers import cramers_v
 from exp_ema_ia01_anomaly_detection import ridge_fit, ridge_score, wilson_ci, detection_at_fpr
 
 GROUPS = 13
