@@ -22,6 +22,16 @@ Integers are organized in a modular framework whose dimensions evolve over time.
 
 > **Status:** working document, version 1.0 (November 27, 2026), not peer-reviewed. It does **not** claim a proof of the Riemann hypothesis, and it does not claim priority for the classical results it discusses. The Python prototype checks identities over finite domains only. Those checks do not prove any asymptotic bound.
 
+### What the experimental program found
+
+Beyond the notebook, a pre-registered program of 28 experiments (C, R, F, ALG, LAB, REV, and two data-science experiments) was run and logged in the phase reports and in the [results grid](results/ema_grille_hypotheses_resultats_fr.md). Its honest bottom line:
+
+- **No new number-theory result.** Every identity that could be proved (reflection, recurrence, Ramanujan spectrum, the counting-error reduction, the polynomial CRT) is an exact **reformulation of a classical fact**, proved carefully here but not new (see the REV review).
+- **What EMA is useful for:** systematic finite-domain verification with independent controls; a single "residues + covariance" framing that unifies several classical facts; a teaching tool (the C06 demonstrator); and a *circumscribed* data-science proof of concept — EMA-IA-01 shows residue measures can improve anomaly detection **when the anomaly carries genuine modular structure**, and EMA-IA-02 then maps the limit: the gain does not transfer once the baseline is fair and the defect has no residual structure.
+- **What it does not do:** it makes no progress on the Riemann hypothesis (not its goal), gives no advantage over classical methods for factorization, and its residue measures add nothing when no modular structure is present.
+
+The value of the work is this systematic, honest verification — exhaustive where possible, explicit about its limits — not a new theorem.
+
 ### Repository contents
 
 | Path | Description |
@@ -29,7 +39,7 @@ Integers are organized in a modular framework whose dimensions evolve over time.
 | [`research/evolving_modular_arithmetic_en.md`](research/evolving_modular_arithmetic_en.md) | Full research notebook (English) |
 | [`research/evolving_modular_arithmetic_fr.md`](research/evolving_modular_arithmetic_fr.md) | Full research notebook (French, original version) |
 | [`src/modular_research.py`](src/modular_research.py) | Python prototype: exact verification of the identities (CPU) and a Möbius exploration (CPU or GPU via optional CuPy) |
-| [`src/`](src/) | `exp_*.py`: the experiments from the experimentation program (C01–C06, R01–R07, F01–F05) — one file per experiment, each documented with its SHA-256 in the phase report that covers it |
+| [`src/`](src/) | `exp_*.py`: the experiments from the program — number theory (C01–C06, R01–R07), the Mellin identity (R03b) and the Nyman–Beurling/Báez-Duarte study (R05), factorization (F01–F05), and the two **data-science** experiments EMA-IA-01/02 (do EMA residue measures help anomaly detection, and does the gain transfer?); shared statistics in `src/stats_helpers.py`. One file per experiment, each documented with its SHA-256 in the phase report that covers it |
 | [`src/lab.py`](src/lab.py) | Reproducible lab harness (section 6, "LAB"): one command replays a proven positive result, a counterexample search against R01's local bound, a CPU reference, and a GPU performance trial — exports versions/parameters/outputs to `results/lab_run.json`. Run: `python src/lab.py` |
 | [`hypothesis/ema_research_hypotheses_en.md`](hypothesis/ema_research_hypotheses_en.md) | Research hypotheses H1–H4: statements, verification protocols, validation/refutation criteria and current status (English) |
 | [`hypothesis/ema_research_hypotheses_fr.md`](hypothesis/ema_research_hypotheses_fr.md) | Research hypotheses H1–H4 (French) |
@@ -107,6 +117,16 @@ Les entiers sont organisés dans un référentiel modulaire dont les dimensions 
 
 > **Statut :** document de travail, version 1.0 (27 novembre 2026), non évalué par les pairs. Il ne présente **pas** de preuve de l'hypothèse de Riemann et ne revendique pas l'antériorité des résultats classiques qu'il expose. Le prototype Python vérifie des identités sur des domaines finis seulement. Ces vérifications ne prouvent aucune borne asymptotique.
 
+### Ce que le programme d'expérimentation a établi
+
+Au-delà du cahier, un programme pré-enregistré de 28 expériences (C, R, F, ALG, LAB, REV et deux expériences de science des données) a été mené et consigné dans les rapports de phase et dans la [grille des résultats](results/ema_grille_hypotheses_resultats_fr.md). Son bilan honnête :
+
+- **Aucun résultat nouveau en théorie des nombres.** Chaque identité démontrable (réflexion, récurrence, spectre de Ramanujan, réduction de l'erreur de comptage, CRT polynomial) est une **reformulation exacte d'un fait classique**, démontrée ici avec soin mais non nouvelle (voir la revue REV).
+- **Ce à quoi EMA est utile :** la vérification systématique sur domaine fini avec contrôles indépendants ; un cadre unique « résidus + covariance » qui unifie plusieurs faits classiques ; un outil pédagogique (le démonstrateur C06) ; et une preuve de concept *circonscrite* en science des données — EMA-IA-01 montre que les mesures de résidus peuvent améliorer la détection d'anomalie **quand l'anomalie porte une vraie structure modulaire**, et EMA-IA-02 en cartographie ensuite la limite : le gain ne se transfère pas dès que la base de comparaison est juste et que le défaut n'a aucune structure résiduelle.
+- **Ce qu'il ne fait pas :** aucune avancée sur l'hypothèse de Riemann (ce n'est pas son objectif), aucun avantage sur les méthodes classiques de factorisation, et ses mesures de résidus n'apportent rien en l'absence de structure modulaire.
+
+La valeur du travail réside dans cette vérification systématique et honnête — exhaustive quand c'est possible, explicite sur ses limites — et non dans un théorème nouveau.
+
 ### Contenu du dépôt
 
 | Chemin | Description |
@@ -114,7 +134,7 @@ Les entiers sont organisés dans un référentiel modulaire dont les dimensions 
 | [`research/evolving_modular_arithmetic_fr.md`](research/evolving_modular_arithmetic_fr.md) | Cahier de recherche complet (français, version originale) |
 | [`research/evolving_modular_arithmetic_en.md`](research/evolving_modular_arithmetic_en.md) | Cahier de recherche complet (anglais) |
 | [`src/modular_research.py`](src/modular_research.py) | Prototype Python : vérification exacte des identités (CPU) et exploration de Möbius (CPU ou GPU via CuPy optionnel) |
-| [`src/`](src/) | `exp_*.py` : les expériences du programme d'expérimentation (C01–C06, R01–R07, F01–F05) — un fichier par expérience, chacun documenté avec son SHA-256 dans le rapport de phase correspondant |
+| [`src/`](src/) | `exp_*.py` : les expériences du programme — théorie des nombres (C01–C06, R01–R07), l'identité de Mellin (R03b) et l'étude Nyman–Beurling/Báez-Duarte (R05), factorisation (F01–F05), et les deux expériences de **science des données** EMA-IA-01/02 (les mesures de résidus EMA aident-elles la détection d'anomalie, et le gain se transfère-t-il ?) ; statistiques partagées dans `src/stats_helpers.py`. Un fichier par expérience, chacun documenté avec son SHA-256 dans le rapport de phase correspondant |
 | [`src/lab.py`](src/lab.py) | Laboratoire reproductible (section 6, « LAB ») : une commande rejoue un résultat positif démontré, une recherche de contre-exemple sur la borne locale de R01, une référence CPU, puis un essai de performance GPU — export des versions/paramètres/sorties dans `results/lab_run.json`. Lancer : `python src/lab.py` |
 | [`hypothesis/ema_research_hypotheses_fr.md`](hypothesis/ema_research_hypotheses_fr.md) | Hypothèses de recherche H1 à H4 : énoncés, protocoles de vérification, critères de validation ou de réfutation et statut actuel (français) |
 | [`hypothesis/ema_research_hypotheses_en.md`](hypothesis/ema_research_hypotheses_en.md) | Hypothèses de recherche H1 à H4 (anglais) |
