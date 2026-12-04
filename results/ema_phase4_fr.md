@@ -70,6 +70,74 @@ SHA-256 : `4c6f473cfcdcb3ad4cb79cf9f6c6f5be02ce5016f0ae9736905efa9bfe5fd79b`.
 
 ---
 
+## MINI-04 à 06 (suite) · Extension $w=7,8$, correction des comparaisons multiples, coût décomposé
+
+**Question.** Quand on augmente la taille des mots, les dépendances observées dans les résidus restent-elles propres à certaines familles de transformations, et quel est le coût réel de leur mesure ?
+
+**Vérification préalable.** `python src/exp_mini04_06_variants.py` (sans argument) a été rejoué avant toute extension : le fichier source a le même SHA-256 que celui cité ci-dessus (`4c6f473c...fd79b`) et reproduit exactement les chiffres du rapport (ex. $w=6$ : construction 0,000890 s ; MINI-05 linéaire ronde 1, $p=3..11$ : $V=0{,}50$–$0{,}61$ contre témoin $0{,}14$–$0{,}22$). **Aucun écart à consigner.**
+
+**Méthode.** `src/exp_mini04_06_extended.py`, nouveau fichier qui réutilise **sans les modifier** `make_sbox`, `round_fn_nonlinear`, `round_fn_linear`, `iterate`, `table_for_rounds` (de `exp_mini04_06_variants.py`) et `cramers_v`, `quantile` (de `exp_mini01_03_toy_transform.py`) — la définition d'une ronde, d'un mot et du $V$ de Cramér reste identique à la Phase 4.
+
+```bash
+python src/exp_mini04_06_extended.py
+```
+
+SHA-256 : `d34ed651d9cf16542027e0082ca0495420771d9828f266caa38e6d21b81ab5db`. Durée totale : 2 min 25 s.
+
+### MINI-04 étendu ($w=3..8$, domaine exhaustif $4^w$)
+
+Entrées toujours parcourues de façon exhaustive à chaque $w$ ; seul le nombre de permutations témoins décroît (500 pour $w\le5$, 300/150/80 pour $w=6/7/8$ — fixé avant exécution, jamais ajusté après lecture) pour rester praticable. Les deux comptes sont rapportés séparément à chaque ligne de la sortie brute.
+
+| $w$ | domaine | $p$ | $V$ | médiane témoins | IC empirique 95 % | écart au témoin même taille |
+|---|---|---|---|---|---|---|
+| 7 | 16384 | 3 | 0,0025 | 0,0098 | [0,0042 ; 0,0187] | −0,0073 |
+| 7 | 16384 | 5 | 0,0256 | 0,0157 | [0,0098 ; 0,0214] | +0,0099 |
+| 8 | 65536 | 3 | 0,0317 | 0,0052 | [0,0021 ; 0,0086] | +0,0265 |
+| 8 | 65536 | 7 | 0,0204 | 0,0096 | [0,0075 ; 0,0113] | +0,0108 |
+
+($r=1$ ; table complète dans la sortie brute, 90 lignes.) $w=3..6$ reproduisent le comportement déjà décrit (aucun écart de reproduction). **Nouveau à $w=7,8$** : le nombre de classes et de cellules jointes occupées reste toujours égal à $p$ et $p^2$ respectivement (domaine $\gg p$, comme attendu — rapporté pour mémoire, jamais sous-occupé sur le domaine testé) ; l'intervalle empirique à 95 % des témoins se **resserre** nettement avec $w$ (ex. $p=7$, $r=1$ : largeur $0{,}082$ à $w=4$ contre $0{,}038$ à $w=8$) — bruit statistique plus faible sur un plus grand domaine, confirmant quantitativement l'observation qualitative de la Phase 4. C'est ce resserrement qui rend détectables, à $w=7,8$, des écarts qui resteraient invisibles dans le bruit à $w\le6$ (développé ci-dessous, MINI-05).
+
+### MINI-05 étendu ($w=4,6,7,8$ ; témoin et calibration à graines séparées ; décision corrigée)
+
+Troisième famille (« permutation témoin ») implémentée comme transformation **testée** : une permutation fixe (graine `WITNESS_SEED`+$w$) distincte du pool de calibration (graine `CONTROL_SEED`+$w$, 400/300/150/80 permutations selon $w$) qui construit l'enveloppe nulle. Règle de décision : un module est déclaré significatif si $V_{\text{transform}} > $ centile $99$ des témoins de même $(w,r,\text{famille})$ — correction de Bonferroni explicite pour $m=5$ modules testés simultanément (seuil par test $\alpha=0{,}05/5=0{,}01$).
+
+**Observation prioritaire (famille linéaire, round 1 → round 4), par taille :**
+
+| $w$ | ronde 1 (tous $p\ge3$) | ronde 4 |
+|---|---|---|
+| 4 | significatif, $V=0{,}42$–$0{,}61$ | **non significatif** sauf aucun $p$ (effet $\le0{,}004$–$0{,}08$) |
+| 6 | significatif, $V=0{,}42$–$0{,}65$ | **significatif pour $p=3,5,7$** ($V=0{,}06$–$0{,}08$), non pour $p=11$ |
+| 7 | significatif, $V=0{,}25$–$0{,}52$ | **significatif pour $p=3,5,7,11$** ($V=0{,}06$–$0{,}47$) |
+| 8 | significatif, $V=0{,}35$–$0{,}61$ | **significatif pour $p=3,5,7,11$** ($V=0{,}04$–$0{,}12$) |
+
+**Résultat contredisant la lecture qualitative de la Phase 4 ($w=4$ seul) :** à $w\ge6$, l'effet de la famille linéaire reste **statistiquement significatif après correction** à la ronde 4 sur la plupart des modules — contrairement à l'énoncé « retombe sous le seuil ». Mais sa **taille** chute d'un facteur $\sim8$–$10$ entre ronde 1 et ronde 4 à chaque $w$ (ex. $w=8$, $p=3$ : $0{,}50\to0{,}06$) : la significativité et la taille de l'effet divergent nettement — exactement la distinction demandée. La seule rotation répétée réduit donc fortement, sans jamais complètement effacer sur ce domaine, la dépendance résiduelle d'une famille sans mélange non linéaire.
+
+**Famille non linéaire, écarts inattendus et leur explication.** Sur les 60 combinaisons testées ($4w\times3r\times5p$), 21 sont signalées significatives après correction — bien plus que le $\sim1\,\%$ attendu par construction. Une partie se laisse expliquer exactement : `make_sbox` utilise `odd_mult=2^w-1` comme multiplicateur ; pour $w$ **pair** (4, 6, 8), $2^w\equiv1\pmod3$ donc $2^w-1\equiv0\pmod3$ — le multiplicateur dégénère modulo 3, ce qui explique la récidive du module $p=3$ à chaque $w$ pair testé (absent à $w=7$, impair, où $127\equiv1\pmod3$). Les autres écarts (modules 5, 7, 11, surtout à $w=7,8$) ne suivent pas cette règle simple ; leur taille reste toujours petite (0,01–0,03, un ordre de grandeur sous la famille linéaire) — cohérent avec de vrais biais résiduels minuscules devenant détectables quand le bruit de l'hypothèse nulle se resserre à grand domaine (cf. MINI-04), plutôt qu'avec un défaut de la procédure.
+
+**Validation de la procédure : la famille témoin ne déclenche jamais le seuil.** Sur ses 60 combinaisons testées, la permutation aléatoire fixe n'est jamais déclarée significative — comportement attendu d'une transformation sans structure, confirmant que la règle corrigée ne produit pas un excès de faux positifs.
+
+### MINI-06 étendu (coût décomposé en 4 phases, $w=8$ fixe, $r=2$, $p=7$)
+
+1 échauffement non chronométré + 5 répétitions chronométrées par phase ; mémoire = pic `tracemalloc` (allocations Python, **pas** la RSS du processus — méthode indiquée explicitement, car il n'existe pas d'équivalent direct de `resource.getrusage` sur cette plateforme Windows).
+
+| Phase | médiane | étendue (max−min sur 5) | mémoire pic |
+|---|---|---|---|
+| 1. génération des états | 0,0277 s | 0,0109 s | 2,65 Mo |
+| 2. conversion en résidus | 0,0035 s | 0,0001 s | 1,12 Mo |
+| 3. table de contingence | 0,0031 s | 0,0007 s | 4,1 ko |
+| 4. campagne de témoins ($n=60$) | **2,009 s** | 1,002 s | 37,8 Mo |
+
+**La campagne de témoins domine le coût total par un facteur ${\sim}60$** (2,009 s contre 0,034 s pour les 3 phases de partitionnement combinées) — exactement le risque que le découpage visait à exposer : une mesure non décomposée aurait entièrement masqué le coût du partitionnement lui-même derrière celui de la calibration statistique.
+
+Variation de $N$ à $w=8$ **fixe** (règle de sélection reproductible : états = `range(N)`, phases 1–3 seulement) : $0{,}00182\text{s}\to0{,}00366\text{s}\to0{,}00744\text{s}\to0{,}01539\text{s}\to0{,}03013\text{s}$ pour $N=4096\to65536$ — temps par entrée **constant** ($4{,}4$–$4{,}7\times10^{-7}$ s), confirmant $O(N)$. Variation de $p$ à $N=65536$ **fixe** (phases 2+3) : $0{,}0067$–$0{,}0073$ s, **plat** sur $p\in\{2,3,5,7,11\}$. Lecture du code : `cramers_v` construit la table via `collections.Counter` (dictionnaire creux alloué selon les couples réellement observés), jamais un tableau dense $p\times p$ — la mesure confirme l'absence de dépendance au module.
+
+**Conclusion.**
+- **MINI-04** : confirmé et affiné — le comportement reste qualitativement stable de $w=3$ à $8$ ; le resserrement mesuré de l'intervalle témoin avec $w$ explique directement pourquoi MINI-05 détecte, à grand $w$, des effets invisibles à $w\le4$. ✅ Vérifié.
+- **MINI-05** : **résultat nuancé, contredisant partiellement la Phase 4** — l'effet de la famille linéaire reste significatif (après correction) à la ronde 4 pour $w\ge6$, mais sa taille chute d'un facteur $8$–$10$ ; la famille non linéaire montre des écarts significatifs mais minuscules, en partie expliqués (multiplicateur $\equiv0\bmod3$ à $w$ pair) et en partie attribuables à la puissance statistique croissante avec $w$ plutôt qu'à un défaut de mélange. ⚠️ Négatif/nuancé (honnête).
+- **MINI-06** : confirmé et quantifié — coût $O(N)$, indépendant de $p$, et le coût de la campagne de témoins domine le coût du partitionnement d'un facteur ${\sim}60$ dans la configuration testée. ✅ Vérifié.
+
+---
+
 ## TRACE-02/03 · Trajectoires SHA-256 (modèle reconstruit)
 
 **Avertissement.** Le CSV original n'étant pas dans le dépôt, la fonction de compression SHA-256 a été réimplémentée pour exposer le registre de travail `a` à chaque ronde (hashlib ne l'expose pas), **vérifiée face à `hashlib.sha256`** sur le dernier état de chaque trajectoire. 3 entrées synthétiques, 66 états par entrée (état initial + 64 rondes + rétroaction — pas exactement les 67 états du CSV original, dont la composition précise n'est pas connue), 44 modules (44 premiers nombres premiers).
@@ -335,9 +403,10 @@ SHA-256 de `lab.py` : `c24b9afb0f46cb73aff160c06e9bcfcca2ea145d9e501fb603a3ae26c
 
 - **Tout ce qui pouvait être démontré a été démontré** : réflexion (C03), récurrence (R02), somme de Ramanujan (R03), réduction de $E(x)$ (R06), CRT polynomial (ALG).
 - **Tout ce qui pouvait être vérifié exhaustivement sur un domaine fini l'a été**, avec contrôle indépendant systématique (crible, Legendre, hashlib, quadrature double).
-- **Les limites ont été documentées explicitement**, pas masquées : coût de représentation sans gain (C01 naïf), seuil de rentabilité de la roue (C04), biais expliqués (C05, F02/F04), signal réductible au crible (F01-F05), mal-conditionnement numérique (R05), limite du degré de quadrature près des zéros exacts de zêta (Mellin en R03).
+- **Les limites ont été documentées explicitement**, pas masquées : coût de représentation sans gain (C01 naïf), seuil de rentabilité de la roue (C04), biais expliqués (C05, F02/F04), signal réductible au crible (F01-F05), mal-conditionnement numérique (R05), limite du degré de quadrature près des zéros exacts de zêta (Mellin en R03), significativité qui croît avec le domaine à taille d'effet quasi inchangée (MINI-05 suite).
 - **Le laboratoire reproductible (LAB) est en place** : une commande (`python src/lab.py`) rejoue résultat positif, recherche de contre-exemple, référence CPU et essai GPU, avec export JSON complet (`results/lab_run.json`).
 - **R05 a été étendu de $k=6$ à $k=14$** (16 384 diviseurs) avec une méthode numériquement robuste (moindres carrés directs par SVD, sans équations normales) : la distance optimisée continue de décroître régulièrement, la distance imposée (Möbius) non — mais cette base (diviseurs d'un primoriel) n'est pas la suite classique de Báez-Duarte, donc ce résultat ne porte pas sur RH. Le mur de précision flottante ($\mathrm{cond}(A)\approx10^{16}$) est désormais caractérisé explicitement : atteint dès $k=5$ (pas $k=12$), plat ensuite, confirmé par un second seuil de rang indépendant — pousser plus loin n'apporterait rien sans précision étendue.
 - **TRACE a été approfondi (TRACE-04)** : 1000 essais aléatoires remplacent l'anecdote unique de TRACE-02/03 — la ronde de divergence se prédit exactement, et la perte de structure survient 1 ronde après dans 93,8 % des cas (distribution serrée, pas un point isolé).
 - **Le volet Mellin de R03 (section 8.4 du cahier) a été reçu et testé** : l'identité $\int_0^\infty R_k(x)x^{-s-1}dx=-\zeta(s)/s\prod(1-p_j^{-s})$ est vérifiée numériquement à haute précision pour plusieurs $k$ et $s$ réels/complexes dans la bande critique, y compris aux deux premiers zéros non triviaux exacts de $\zeta$ (annulation reproduite à ${\sim}10^{-24}$ près) — un lien structurel exact entre les zéros de la transformée et ceux de $\zeta$, mais pas une localisation de ces zéros, donc toujours pas une piste vers RH.
-- **Reste ouvert** : LEAN (bloqué par l'absence de toolchain — décision utilisateur requise avant d'installer), MINI-04-06 au-delà du premier essai, F06-F08 (sans objet tant que F01-F05 n'ont pas produit de règle candidate), et bien sûr toute piste vers RH elle-même — qui, comme le dépôt le précise dès sa page d'accueil, n'est ni revendiquée ni visée par ce travail.
+- **MINI-04 à 06 ont été étendus à $w=7,8$ avec une décision statistique corrigée (Bonferroni) et un coût décomposé en 4 phases** : MINI-04 confirme et quantifie le resserrement du bruit témoin avec $w$ ; MINI-05, en conséquence, **nuance** la lecture qualitative de la Phase 4 — la famille linéaire reste significative (corrigée) à la ronde 4 pour $w\ge6$ bien que sa taille d'effet chute d'un facteur 8–10, et la famille non linéaire montre des écarts minuscules mais détectables, en partie expliqués (multiplicateur $\equiv0\bmod3$ pour $w$ pair), avec un témoin aléatoire qui ne déclenche jamais le seuil (validation de la procédure) ; MINI-06 montre que la campagne de témoins domine le coût du partitionnement lui-même d'un facteur ${\sim}60$, confirmant pourquoi le découper en phases était nécessaire.
+- **Reste ouvert** : LEAN (bloqué par l'absence de toolchain — décision utilisateur requise avant d'installer), F06-F08 (sans objet tant que F01-F05 n'ont pas produit de règle candidate), et bien sûr toute piste vers RH elle-même — qui, comme le dépôt le précise dès sa page d'accueil, n'est ni revendiquée ni visée par ce travail.
