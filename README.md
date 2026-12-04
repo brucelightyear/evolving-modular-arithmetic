@@ -24,7 +24,7 @@ Integers are organized in a modular framework whose dimensions evolve over time.
 
 ### What the experimental program found
 
-Beyond the notebook, a pre-registered program of 28 experiments (C, R, F, ALG, LAB, REV, and two data-science experiments) was run and logged in the phase reports and in the [results grid](results/ema_grille_hypotheses_resultats_fr.md). Its honest bottom line:
+Beyond the notebook, a pre-registered program of 28 experiments (C, R, F, ALG, LAB, REV, and two data-science experiments) was run and logged in the phase reports and in the [results grid](results/ema_grille_hypotheses_resultats_en.md). Its honest bottom line:
 
 - **No new number-theory result.** Every identity that could be proved (reflection, recurrence, Ramanujan spectrum, the counting-error reduction, the polynomial CRT) is an exact **reformulation of a classical fact**, proved carefully here but not new (see the REV review).
 - **What EMA is useful for:** systematic finite-domain verification with independent controls; a single "residues + covariance" framing that unifies several classical facts; a teaching tool (the C06 demonstrator); and a *circumscribed* data-science proof of concept — EMA-IA-01 shows residue measures can improve anomaly detection **when the anomaly carries genuine modular structure**, and EMA-IA-02 then maps the limit: the gain does not transfer once the baseline is fair and the defect has no residual structure.
@@ -44,12 +44,12 @@ The value of the work is this systematic, honest verification — exhaustive whe
 | [`hypothesis/ema_research_hypotheses_en.md`](hypothesis/ema_research_hypotheses_en.md) | Research hypotheses H1–H4: statements, verification protocols, validation/refutation criteria and current status (English) |
 | [`hypothesis/ema_research_hypotheses_fr.md`](hypothesis/ema_research_hypotheses_fr.md) | Research hypotheses H1–H4 (French) |
 | [`results/ema_validation_results_en.md`](results/ema_validation_results_en.md) | Validation report (November 28, 2026): 2,381 computational checks, all passed, plus Möbius scan up to 10⁶ (English) |
-| [`results/ema_phase1_fr.md`](results/ema_phase1_fr.md) | Phase 1 report (December 3, 2026): reflection identity, prime generation, local covariance (French) |
-| [`results/ema_phase2_fr.md`](results/ema_phase2_fr.md) | Phase 2 report: extended local covariance, recursion identity between consecutive dimensions (French) |
-| [`results/ema_phase3_fr.md`](results/ema_phase3_fr.md) | Phase 3 report: representations, recursion cost, complement signature, pedagogical demonstrator, factorization (French) |
-| [`results/ema_phase4_fr.md`](results/ema_phase4_fr.md) | Phase 4 report: Nicolas's margin, Möbius truncation, Ramanujan spectrum, prime-counting bias, Nyman–Beurling/Báez-Duarte, algebraic generalization, literature cross-reference, and the reproducible lab harness (French) |
+| [`results/ema_phase1_en.md`](results/ema_phase1_en.md) | Phase 1 report (December 3, 2026): reflection identity, prime generation, local covariance (English) |
+| [`results/ema_phase2_en.md`](results/ema_phase2_en.md) | Phase 2 report: extended local covariance, recursion identity between consecutive dimensions (English) |
+| [`results/ema_phase3_en.md`](results/ema_phase3_en.md) | Phase 3 report: representations, recursion cost, complement signature, pedagogical demonstrator, factorization (English) |
+| [`results/ema_phase4_en.md`](results/ema_phase4_en.md) | Phase 4 report: Nicolas's margin, Möbius truncation, Ramanujan spectrum, prime-counting bias, Nyman–Beurling/Báez-Duarte, algebraic generalization, literature cross-reference, and the reproducible lab harness (English) |
 | [`results/lab_run.json`](results/lab_run.json) | Latest `src/lab.py` run: environment, parameters, raw outputs, SHA-256 of outputs, CPU/GPU timings |
-| [`results/ema_grille_hypotheses_resultats_fr.md`](results/ema_grille_hypotheses_resultats_fr.md) | Grid of all 28 hypotheses/experiments (C01–C06, R01–R07, F01–F08, LEAN/ALG/LAB/REV), one row each: question, result, status, source report (French) |
+| [`results/ema_grille_hypotheses_resultats_en.md`](results/ema_grille_hypotheses_resultats_en.md) | Grid of all 28 hypotheses/experiments (C01–C06, R01–R07, F01–F08, LEAN/ALG/LAB/REV), one row each: question, result, status, source report (English) |
 | [`CITATION.cff`](CITATION.cff) | Citation metadata |
 | [`LICENSE`](LICENSE) | CC BY 4.0 license text |
 
@@ -138,7 +138,7 @@ La valeur du travail réside dans cette vérification systématique et honnête 
 | [`src/lab.py`](src/lab.py) | Laboratoire reproductible (section 6, « LAB ») : une commande rejoue un résultat positif démontré, une recherche de contre-exemple sur la borne locale de R01, une référence CPU, puis un essai de performance GPU — export des versions/paramètres/sorties dans `results/lab_run.json`. Lancer : `python src/lab.py` |
 | [`hypothesis/ema_research_hypotheses_fr.md`](hypothesis/ema_research_hypotheses_fr.md) | Hypothèses de recherche H1 à H4 : énoncés, protocoles de vérification, critères de validation ou de réfutation et statut actuel (français) |
 | [`hypothesis/ema_research_hypotheses_en.md`](hypothesis/ema_research_hypotheses_en.md) | Hypothèses de recherche H1 à H4 (anglais) |
-| [`results/ema_validation_results_en.md`](results/ema_validation_results_en.md) | Rapport de validation (28 novembre 2026) : 2 381 vérifications calculatoires, toutes réussies, et exploration de Möbius jusqu'à 10⁶ (en anglais) |
+| [`results/ema_validation_results_fr.md`](results/ema_validation_results_fr.md) | Rapport de validation (28 novembre 2026) : 2 381 vérifications calculatoires, toutes réussies, et exploration de Möbius jusqu'à 10⁶ (français) |
 | [`results/ema_phase1_fr.md`](results/ema_phase1_fr.md) | Rapport phase 1 (3 décembre 2026) : identité de réflexion, génération des premiers, covariance locale (français) |
 | [`results/ema_phase2_fr.md`](results/ema_phase2_fr.md) | Rapport phase 2 : covariance locale étendue, identité de récurrence entre dimensions consécutives (français) |
 | [`results/ema_phase3_fr.md`](results/ema_phase3_fr.md) | Rapport phase 3 : représentations, coût de récursion, signature du complément, démonstrateur pédagogique, factorisation (français) |
@@ -162,7 +162,7 @@ python src/modular_research.py verify --k 7
 python src/modular_research.py scan --limit 1000000 --epsilon 0.05
 ```
 
-Les résultats sont séparés par des points-virgules et s'importent facilement dans un tableur ou un notebook. La section 11 des cahiers explique les résultats et les reproduit sous forme de tableaux. La sortie complète d'une exécution de référence (Python 3.13.5), avec le tableau de vérification et l'empreinte SHA-256 du script, se trouve dans [`results/ema_validation_results_en.md`](results/ema_validation_results_en.md).
+Les résultats sont séparés par des points-virgules et s'importent facilement dans un tableur ou un notebook. La section 11 des cahiers explique les résultats et les reproduit sous forme de tableaux. La sortie complète d'une exécution de référence (Python 3.13.5), avec le tableau de vérification et l'empreinte SHA-256 du script, se trouve dans [`results/ema_validation_results_fr.md`](results/ema_validation_results_fr.md).
 
 Remarque : `verify --k 8` parcourt 9 699 690 entiers et peut être long. `verify` repose sur l'arithmétique exacte à précision arbitraire (`Fraction`) et reste donc sur CPU.
 
