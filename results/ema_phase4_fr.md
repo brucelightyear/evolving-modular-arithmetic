@@ -399,6 +399,43 @@ SHA-256 de `lab.py` : `c24b9afb0f46cb73aff160c06e9bcfcca2ea145d9e501fb603a3ae26c
 
 ---
 
+## EMA-IA-01 · Les mesures de résidus EMA aident-elles un détecteur d'anomalie ?
+
+**Question.** À taux de fausses alertes égal, un modèle détecte-t-il mieux une anomalie de distribution quand on lui fournit les mesures EMA, en plus des statistiques usuelles ?
+
+**Cas d'étude.** Des « programmes » synthétiques répartissent des identifiants numériques entre $G=13$ groupes via $\mathrm{groupe}(id)=(a\cdot id+b)\bmod G$ — $a$ étant une unité mod $G$ (premier), donc exactement uniforme en espérance pour une entrée uniforme. Les programmes **biaisés** ajoutent une règle cachée : pour $id\equiv r\pmod p$ ($p\in\{3,5,7,11\}$), le groupe est redirigé vers une cible fixe avec probabilité $\varepsilon=0{,}12$. $G=13$ est choisi premier et **distinct de tous les $p$ candidats** $\{2,3,5,7,11\}$ : sans cela, une structure CRT triviale (ex. $G=6=2\times3$) créerait une corrélation résiduelle déjà présente dans les programmes NON biaisés, faussant la comparaison dès le départ.
+
+**Méthode.** `src/exp_ema_ia01_anomaly_detection.py`. Deux modèles (régression ridge à forme fermée, numpy — aucune nouvelle dépendance) :
+- **A** (statistiques usuelles) : fréquences par groupe, chi² contre l'uniforme, moyenne/écart-type des identifiants d'entrée.
+- **B** (A + EMA) : A plus le V de Cramér (réutilisé sans modification depuis `exp_mini01_03_toy_transform.py`) entre $(id\bmod q)$ et le groupe assigné, pour $q\in\{2,3,5,7,11\}$ — le modèle ne sait pas lequel, s'il y en a un, porte le biais.
+- **Témoin** (non appris) : chi² contre l'uniforme sur les comptages d'un programme **regroupés** sur toutes ses exécutions.
+
+Protocole : programmes scindés en train/validation/test **avant** de générer les exécutions (4 par programme) ; toutes les exécutions d'un même programme restent dans le même lot. Seuil fixé sur validation pour un taux de fausses alertes cible de 5 % (centile des scores des programmes non biaisés de validation). Évaluation sur test (programmes inédits) à partir des exécutions **regroupées par programme** (comme le témoin — une évaluation par moyenne de scores d'exécutions séparées défavoriserait artificiellement les modèles appris face au témoin, qui bénéficie déjà du regroupement).
+
+```bash
+python src/exp_ema_ia01_anomaly_detection.py
+```
+
+SHA-256 : `30052c2f0a181a586baa90635e099d1529e4de3cf54c154f812f9b92171896e7`. 800 programmes test (400/400), 600 programmes train, 600 validation, 4 exécutions × 600 identifiants chacune ; 11,7 s.
+
+**Résultat.**
+
+| Modèle | seuil (val, FPR cible 5 %) | FPR réalisé (test) | détectés/biaisés (test) | taux de détection | IC 95 % |
+|---|---|---|---|---|---|
+| A — statistiques usuelles | 0,672 | 4,75 % | 224/400 | 56,00 % | [51,1 % ; 60,8 %] |
+| B — A + résidus EMA | −0,521 | 6,00 % | 271/400 | 67,75 % | [63,0 % ; 72,1 %] |
+| Témoin chi² (non appris) | 20,62 | 6,50 % | 237/400 | 59,25 % | [54,4 % ; 64,0 %] |
+
+Reproduit sur un second tirage indépendant (graine 7, mêmes effectifs) : A=57,5 % [52,6 % ; 62,3 %], B=68,25 % [63,5 % ; 72,6 %], témoin=56,75 % [51,9 % ; 61,5 %] — même ordre, même écart B−A (≈11 points).
+
+Surcoût de calcul des 5 mesures EMA par rapport aux statistiques usuelles seules (comptage + chi²) : **×6,8 à ×8,1** selon le tirage — modeste en absolu (moins d'un millième de seconde par exécution de 600 identifiants).
+
+**Conclusion.** **L'ajout des mesures EMA améliore la détection et dépasse le témoin simple**, sur les deux tirages testés : B (≈68 %) a un intervalle de confiance qui ne recouvre pas celui de A (≈56–58 %), et dépasse le témoin chi² (≈57–59 %) d'une marge comparable, pour un surcoût de calcul modeste. Conclusion retenue, dans les termes proposés : **dans cette tâche, les mesures de résidus EMA permettent à un modèle de repérer davantage d'anomalies pour le même taux de fausses alertes.**
+
+Portée explicite : résultat de **preuve de concept** sur un cas synthétique construit pour que le biais corrèle avec un résidu modulo un petit nombre premier — exactement le type de structure qu'EMA mesure. Rien ici n'indique que l'avantage se généralise à des anomalies de répartition sans structure modulaire, ni que la marge observée (~8–11 points) tiendrait à plus grande échelle ou sur des données réelles. Le choix du régularisateur ridge ($\lambda=1$) n'a fait l'objet d'aucune recherche d'hyperparamètres — valeur par défaut raisonnable, pas un optimum.
+
+---
+
 ## Synthèse finale (phases 1 à 4 + LAB)
 
 - **Tout ce qui pouvait être démontré a été démontré** : réflexion (C03), récurrence (R02), somme de Ramanujan (R03), réduction de $E(x)$ (R06), CRT polynomial (ALG).
@@ -409,4 +446,5 @@ SHA-256 de `lab.py` : `c24b9afb0f46cb73aff160c06e9bcfcca2ea145d9e501fb603a3ae26c
 - **TRACE a été approfondi (TRACE-04)** : 1000 essais aléatoires remplacent l'anecdote unique de TRACE-02/03 — la ronde de divergence se prédit exactement, et la perte de structure survient 1 ronde après dans 93,8 % des cas (distribution serrée, pas un point isolé).
 - **Le volet Mellin de R03 (section 8.4 du cahier) a été reçu et testé** : l'identité $\int_0^\infty R_k(x)x^{-s-1}dx=-\zeta(s)/s\prod(1-p_j^{-s})$ est vérifiée numériquement à haute précision pour plusieurs $k$ et $s$ réels/complexes dans la bande critique, y compris aux deux premiers zéros non triviaux exacts de $\zeta$ (annulation reproduite à ${\sim}10^{-24}$ près) — un lien structurel exact entre les zéros de la transformée et ceux de $\zeta$, mais pas une localisation de ces zéros, donc toujours pas une piste vers RH.
 - **MINI-04 à 06 ont été étendus à $w=7,8$ avec une décision statistique corrigée (Bonferroni) et un coût décomposé en 4 phases** : MINI-04 confirme et quantifie le resserrement du bruit témoin avec $w$ ; MINI-05, en conséquence, **nuance** la lecture qualitative de la Phase 4 — la famille linéaire reste significative (corrigée) à la ronde 4 pour $w\ge6$ bien que sa taille d'effet chute d'un facteur 8–10, et la famille non linéaire montre des écarts minuscules mais détectables, en partie expliqués (multiplicateur $\equiv0\bmod3$ pour $w$ pair), avec un témoin aléatoire qui ne déclenche jamais le seuil (validation de la procédure) ; MINI-06 montre que la campagne de témoins domine le coût du partitionnement lui-même d'un facteur ${\sim}60$, confirmant pourquoi le découper en phases était nécessaire.
+- **EMA-IA-01 (nouveau type de résultat, hors théorie des nombres) : les mesures de résidus EMA améliorent, dans une tâche de détection construite pour que le biais corrèle avec un résidu modulaire, la détection d'anomalie par rapport aux statistiques usuelles seules et à un témoin simple.** 67,75 % de détection contre 56,00 % (usuelles) et 59,25 % (témoin chi²) à 5 % de fausses alertes, reproduit sur un second tirage indépendant — surcoût de calcul modeste (×7–8). Portée explicite : preuve de concept sur un cas synthétique conçu pour ce type de structure, pas une généralisation.
 - **Reste ouvert** : LEAN (bloqué par l'absence de toolchain — décision utilisateur requise avant d'installer), F06-F08 (sans objet tant que F01-F05 n'ont pas produit de règle candidate), et bien sûr toute piste vers RH elle-même — qui, comme le dépôt le précise dès sa page d'accueil, n'est ni revendiquée ni visée par ce travail.

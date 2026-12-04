@@ -80,16 +80,24 @@
 
 ---
 
+## 7 · EMA-IA — mesures EMA comme signal de détection
+
+| ID | Hypothèse / question | Résultat | Statut | Rapport |
+|---|---|---|---|---|
+| EMA-IA-01 | À taux de fausses alertes égal (5 %), un modèle détecte-t-il mieux un biais de répartition entre groupes quand on lui ajoute des mesures de résidus EMA (V de Cramér) aux statistiques usuelles, sur des programmes inédits ? | Oui, de façon reproductible sur deux tirages à grande échelle (800 programmes test chacun) : 56,0 % de détection (stats usuelles seules) → 67,75 % (+ EMA), contre 59,25 % pour un témoin chi² simple non appris — IC à 95 % de l'ajout EMA ([63,0 % ; 72,1 %]) au-dessus des deux autres. Surcoût de calcul ×6,8–8,1. | ✅ Vérifié (preuve de concept) | Phase 4 (suite) |
+
+---
+
 ## Synthèse chiffrée
 
 | Statut | Nombre d'items |
 |---|---|
-| ✅ Démontré / Vérifié | 23 |
+| ✅ Démontré / Vérifié | 24 |
 | ⚠️ Négatif ou nuancé (honnête, documenté) | 8 |
 | 🔢 Numérique sans borne revendiquée | 3 |
 | ⛔ Bloqué / — sans objet | 4 |
-| **Total** | **38** |
+| **Total** | **39** |
 
-**Lecture d'ensemble.** Sur les 38 items du programme, aucun ne constitue un résultat nouveau en théorie des nombres (conclusion de REV) ; la valeur du travail est dans la vérification systématique — exhaustive quand c'était possible, statistiquement puissante sinon (TRACE-04, F02, R03-Mellin, MINI-05 suite) — et dans la mise en évidence honnête des limites plutôt que leur dissimulation (C01, C04, C05, F02–F05, MINI-03, MINI-05 suite, R05).
+**Lecture d'ensemble.** Sur les 39 items du programme, aucun ne constitue un résultat nouveau en théorie des nombres (conclusion de REV) ; la valeur du travail est dans la vérification systématique — exhaustive quand c'était possible, statistiquement puissante sinon (TRACE-04, F02, R03-Mellin, MINI-05 suite, EMA-IA-01) — et dans la mise en évidence honnête des limites plutôt que leur dissimulation (C01, C04, C05, F02–F05, MINI-03, MINI-05 suite, R05). **EMA-IA-01 est le premier item du programme qui sort du registre « reformulation/vérification d'un fait classique » : un usage pratique mesuré (pas prouvé) des mesures de résidus, hors théorie des nombres elle-même.**
 
 **Ce qui reste ouvert** : LEAN (décision utilisateur requise), F06–F08 (sans objet tant qu'aucune règle candidate n'émerge). R05 (étendu à $k=14$), le volet Mellin de R03 et MINI-04–06 (étendus à $w=7,8$) ont tous été traités avec leur limite numérique ou statistique caractérisée explicitement plutôt que masquée — mur de précision flottante (R05), degré de quadrature insuffisant près d'un zéro exact (Mellin), correction des comparaisons multiples et resserrement du bruit avec la taille du domaine (MINI-05 suite) ; aucun ne porte sur RH.
