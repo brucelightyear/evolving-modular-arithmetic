@@ -40,6 +40,13 @@ déplacée dans `src/stats_helpers.py`. Les cahiers de théorie
 - `src/exp_mini04_06_variants.py`
 - `src/exp_mini04_06_extended.py`
 
+## Copie hors du dépôt
+
+Une copie du volet retiré a aussi été déposée **hors du dépôt**, pour l'avoir sous la main
+sans qu'elle soit lue dans l'arbre de travail : les 5 scripts et les sections de doc
+retirées. Emplacement au moment du retrait (déplaçable) :
+`c:\Workspace\ema-volet-sha-retire\` (voir son `LISEZMOI.md`).
+
 ## Restaurer
 
 **Option 1 — tout restaurer** (scripts + sections de doc + imports d'origine) en
