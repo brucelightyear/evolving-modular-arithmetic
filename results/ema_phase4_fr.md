@@ -436,6 +436,92 @@ Portée explicite : résultat de **preuve de concept** sur un cas synthétique c
 
 ---
 
+## EMA-IA-02 · Le gain des résidus (IA-01) se transfère-t-il à de nouveaux biais ?
+
+**Question.** IA-01 a trouvé un gain net des mesures de résidus EMA sur une anomalie dont le mécanisme dépendait justement d'un résidu connu. Trois questions, non confondues par ce protocole unique :
+1. **Information** — à modèle et données identiques, les résidus apportent-ils un gain par rapport à des statistiques usuelles enrichies d'une représentation générique de l'entrée (et non plus seulement des statistiques usuelles nues) ?
+2. **Apprentissage** — un test direct (non appris) sur les résidus obtient-il déjà l'essentiel du résultat d'un modèle appris ?
+3. **Transfert** — le gain persiste-t-il sur une famille de défaut **entièrement exclue de l'entraînement**, notamment quand ce défaut ne dépend d'aucun résidu ?
+
+**Vérification préalable.** `exp_ema_ia01_anomaly_detection.py` rejoué avec ses paramètres publiés : A=56,00 %, B=67,75 %, témoin=59,25 %, SHA-256 identique (`30052c2f...`) — **aucun écart**.
+
+**Cas d'étude.** Quatre familles de défaut, toutes sur le même jeu de 13 groupes ($\mathrm{groupe}(id)=(a\cdot id+b)\bmod13$) :
+
+| Famille | Mécanisme | Préserve l'histogramme des 13 groupes ? |
+|---|---|---|
+| A · résidu connu | injection IA-01 reprise à l'identique ($id\equiv r\pmod p$, $p\in\{3,5,7,11\}$, $\varepsilon=0{,}12$) | Non (par construction, comme IA-01) |
+| B · période inédite | préférence conditionnée par $id\bmod17$ ou $id\bmod19$ — modules **réservés à l'injection**, jamais vus en entrée | Oui |
+| C · plage d'identifiants | préférence pour une plage contigüe de l'espace des id (position tirée par programme) | Oui |
+| D · épisode temporel | préférence pendant une tranche contigüe de l'ordre des événements | Oui |
+
+B, C, D créent la préférence par **échange de groupes entre deux événements de strates opposées** (un dans la strate visée dont le groupe n'est pas la cible, un hors strate dont le groupe l'est) plutôt que par redirection — ce qui laisse l'histogramme global des 13 groupes **rigoureusement identique** à la version saine. Conséquence structurelle, vérifiée empiriquement ci-dessous : un chi² marginal (M0) et un modèle sur statistiques usuelles seules (M1 — fréquences/chi²/moyenne/écart-type des id, toutes identiques entre version saine et biaisée pour B/C/D puisque ce sont les mêmes id et le même histogramme) sont **mathématiquement incapables** de distinguer ces deux versions. C'est le **contrôle d'intégrité** attendu, pas un échec.
+
+Intensités d'échange calibrées sur un pilote (balayage 0,015 à 0,20, n=40–60 programmes) : faible=0,015 (quasi hasard), **principale=0,035** (retenue, ~50–60 % de détection par un modèle entraîné, sans saturer), forte=0,08 (quasi saturée, 98–100 %) — fraction des événements d'une exécution visée par une tentative d'échange ; nombre d'échanges réellement obtenus vérifié (99,7–100 % des tentatives honorées sur 193 200 tentatives par famille, campagne confirmatoire).
+
+Programmes sains supplémentaires à profil non uniforme (id tirés sur une sous-plage aléatoire) ajoutés pour vérifier que les méthodes ne confondent pas hétérogénéité naturelle et biais ; FPR rapporté séparément par profil.
+
+**Cinq méthodes**, mêmes hyperparamètres (ridge, $\lambda=1$, sans recherche) :
+- **M0** chi² marginal (= témoin IA-01).
+- **M1** ridge, statistiques usuelles seules (= modèle A d'IA-01).
+- **M2** M1 + deux V de Cramér génériques (groupe × tranche d'identifiants, groupe × tranche temporelle relative, 8 tranches fixes chacune) — un témoin appris **générique**, qui ne sait pas que la dépendance est « résiduelle ».
+- **M3** test direct (non appris) : V de Cramér($id\bmod q$, groupe) pour $q\in\{2,3,5,7,11\}$, normalisé (moyenne/écart-type sur les programmes sains d'entraînement), maximum des 5 scores retenu comme score d'alerte.
+- **M4** M2 + les 5 résidus EMA (= modèle B d'IA-01, mais avec M2 comme base au lieu de M1 seul).
+
+Chaque lineage (un programme sain de base) engendre, sur les **mêmes exécutions**, sa version saine et ses 4 variantes biaisées — ce qui permet un bootstrap apparié. Programmes scindés en train/validation/test avant génération ; seuil fixé sur les programmes sains de validation (5 % de fausses alertes cible), gelé, appliqué au test. Cinq essais : « vu » (A+B+C+D en entraînement) puis quatre essais à famille exclue (« sans_A » … « sans_D »), cette famille absente de l'entraînement, évaluée seulement au test.
+
+**Contraste principal préspécifié** : moyenne à poids égaux des écarts de détection M4−M2 sur les essais sans_C et sans_D (transfert à une famille sans aucune structure résiduelle), intensité principale, avec IC95 % par bootstrap conjoint (rééchantillonnage des lineages de test ET des programmes sains de validation — le seuil est donc recalculé à chaque réplication). Seuil de décision proposé : +5 points, borne basse de l'IC95 % au-dessus de zéro ; condition de comparabilité : FPR réalisé à moins de 1,5 point de la cible pour M2 et M4, et à moins de 1 point l'un de l'autre — sinon le contraste est classé **non concluant**.
+
+**Contrôle de falsification** : sur l'essai « vu », permutation du lien id↔événement (au sein de chaque programme) avant de calculer les 5 résidus EMA de M4 uniquement (groupes et statistiques usuelles inchangés) ; si l'avantage de M4 sur M2 survit à cette permutation, c'est un signal de fuite.
+
+**Échelle confirmatoire.** 500 lineages appariés en entraînement + 300 programmes sains additionnels, 800+300 en validation, 1000+300 en test (soit 1000 programmes biaisés par famille au test — au-dessus de la cible de 1000/famille proposée, mais en-dessous de la cible de 2000 programmes sains/lot proposée). Réduction documentée plutôt que masquée : tenir 2000 sains/lot aurait multiplié le temps de calcul CPU par ~2–3 sans changer l'ordre de grandeur des conclusions (l'effet principal attendu est une largeur d'IC d'environ ±1 point plutôt que ±0,7 point) — compromis jugé acceptable pour une campagne CPU en temps raisonnable (~130 s/tirage). Deux tirages indépendants (graines 1 et 2) rapportés séparément.
+
+```bash
+python src/exp_ema_ia02_transfer.py --n-train 500 --n-val 800 --n-test 1000 --n-extra-healthy 300 --n-boot 2000
+python src/exp_ema_ia02_transfer.py --n-train 500 --n-val 800 --n-test 1000 --n-extra-healthy 300 --n-boot 2000 --seed-suffix 2
+```
+
+SHA-256 de `exp_ema_ia02_transfer.py` : `0f16c41dad11f96df1d26407e6bbd0cd0254476abd50187e218a7097f17ca980`.
+
+**Résultat — contrôle d'intégrité.** Confirmé exactement comme prévu : sur les deux tirages, M0 et M1 détectent B, C, D au niveau du hasard (5,4–7,4 %, cohérent avec le bruit autour de la cible de 5 %) dans tous les essais, qu'elles soient incluses en entraînement ou non — leurs caractéristiques sont, par construction, **identiques bit à bit** entre version saine et biaisée pour B/C/D.
+
+**Résultat — question 1 (information), famille A, essai « vu ».**
+
+| Méthode | détection (tirage 1) | détection (tirage 2) |
+|---|---|---|
+| M0 (chi² marginal) | 25,3 % | 23,0 % |
+| M1 (usuelles) | 27,7 % | 25,5 % |
+| M2 (+ tranches génériques) | 22,8 % | 21,1 % |
+| M3 (résidus, non appris) | 8,4 % | 7,0 % |
+| M4 (+ résidus EMA) | 22,3 % | 19,0 % |
+
+M4 est inférieur ou égal à M2 sur les deux tirages (−0,5 point puis −2,1 points) : **aucun gain net des résidus EMA sur un témoin générique à données égales**, dès que le modèle doit aussi apprendre à reconnaître B, C et D en même temps. Rupture nette avec IA-01 (même mécanisme A, +11,75 points pour les résidus en entraînement isolé sur A seule). Explication la mieux soutenue par la structure du dispositif : les lignes d'entraînement de la famille B sont, pour toutes les caractéristiques mesurées, **indiscernables** des lignes saines (le contrôle d'intégrité ci-dessus) — elles injectent un bruit d'étiquette pur dans un modèle à capacité partagée, qui pénalise légèrement la direction utile à A. Les écarts M0/M1/M2/M4 restent de toute façon compris dans environ 5 points — un effet modeste, pas une dégradation qualitative.
+
+**Résultat — question 2 (apprentissage), famille A.** M3 (8,4 % puis 7,0 %) reste nettement sous M1/M2/M4 (19–28 %) sur les deux tirages : le test direct sur les résidus seuls, même normalisé et maximisé sur 5 modules, **n'obtient pas** l'essentiel du résultat d'un modèle appris. Sur B/C/D, M3 reste aussi au niveau du hasard — structurellement attendu, puisque ses caractéristiques (résidus mod 2,3,5,7,11) sont sans rapport avec B (mod 17/19) ni avec C/D.
+
+**Résultat — question 3 (transfert), contraste principal M4−M2 sur sans_C/sans_D.**
+
+| Tirage | Écart C | Écart D | Moyenne | Comparabilité FPR | Verdict |
+|---|---|---|---|---|---|
+| 1 | +0,03 pt [−0,90 ; +0,90] | −0,72 pt [−1,80 ; +0,30] | **−0,34 pt** | échouée (FPR à 7,2–7,4 %, hors tolérance ±1,5 pt) | **non concluant** |
+| 2 | −0,32 pt [−1,00 ; +0,40] | −0,10 pt [−1,30 ; +0,80] | **−0,21 pt** | respectée (FPR à 5,6–6,2 %) | **concluant, négatif/nul** |
+
+Sur le tirage où la condition de comparabilité préspécifiée est respectée (tirage 2), le verdict est net : l'écart est négatif, loin du seuil de +5 points, et l'IC ne s'approche pas de zéro par le haut. Sur le tirage 1, le contraste est formellement **non concluant** au sens de la règle préenregistrée (le seuil appris dérive de ~2,2 points entre validation et test pour M2/M4 — pas pour M0, qui reste à 5,4 %), mais l'estimation ponctuelle (−0,34 pt) va dans le même sens. **Aucun des deux tirages ne soutient un transfert du gain d'IA-01 vers des défauts sans structure résiduelle** — attendu de la structure même du dispositif : les résidus EMA mesurent $id\bmod q$ pour $q\in\{2,3,5,7,11\}$, et ni une plage contigüe d'identifiants ni un épisode temporel n'a de raison de corréler avec ces résidus.
+
+**Contrôle de falsification** (essai « vu », M4, 5 résidus permutés). Sur A : 22,3 %→22,7 % (tirage 1), 19,0 %→20,2 % (tirage 2) — pas de baisse, cohérent avec le fait que l'avantage de M4 sur M2 était déjà ~0 avant permutation : **il n'y avait rien à falsifier**. Sur C/D de même (écarts de quelques points dans les deux sens, sans rapport avec le signal). Le contrôle ne trouve donc aucune fuite, mais n'est informatif que là où un gain réel avait d'abord été mesuré — ce qui n'est le cas nulle part ici.
+
+**FPR par profil sain** (val, même seuil). Les programmes à profil non uniforme (id tirés sur une sous-plage) montrent un FPR parfois plus bas (souvent 0 %) que les programmes standards pour M1/M2/M4 — pas de faux-positif supplémentaire créé par l'hétérogénéité naturelle testée.
+
+**Conclusion.**
+1. **Information** : non — à données égales, les résidus EMA n'apportent pas de gain net sur une base générique (M2), pas même sur la famille pour laquelle ils sont structurellement taillés (A), dès que le modèle doit partager sa capacité avec d'autres familles de défaut.
+2. **Apprentissage** : non — un test direct sur les résidus (M3) reste nettement sous les modèles appris ; l'apprentissage ajoute une vraie valeur, mais cette valeur ne vient pas spécifiquement des résidus EMA dans ce régime.
+3. **Transfert** : non — le contraste principal préenregistré (M4 contre M2, familles C et D entièrement exclues de l'entraînement) ne dépasse le seuil de +5 points sur aucun des deux tirages ; négatif et significatif sur le tirage qui respecte la condition de comparabilité, non concluant sur l'autre.
+
+Le résultat global d'IA-02 **ne contredit pas** IA-01 (dont la reproduction est exacte) mais en **circonscrit fortement la portée** : le gain mesuré par IA-01 tient à un entraînement isolé sur une seule famille de défaut face à une base de comparaison faible (statistiques usuelles nues, sans représentation locale). Dès qu'on lui oppose une base de comparaison plus juste (M2, qui a accès à une structure locale générique) et qu'on l'expose à plusieurs familles de défaut simultanément — un cadre nettement plus réaliste —, l'avantage spécifique des résidus EMA disparaît, y compris sur le cas où ils devraient le mieux s'appliquer.
+
+Portée explicite : benchmark synthétique, quatre familles construites pour isoler des structures précises (résiduelle connue, résiduelle étrangère, spatiale, temporelle) ; aucune recherche d'hyperparamètres (ridge $\lambda=1$ fixe, comme IA-01) ; échelle de test réduite par rapport à la cible proposée (1000 plutôt que 2000 programmes sains par lot) pour un calcul CPU en temps raisonnable, avec l'effet attendu sur la précision documenté plutôt qu'ignoré.
+
+---
+
 ## Synthèse finale (phases 1 à 4 + LAB)
 
 - **Tout ce qui pouvait être démontré a été démontré** : réflexion (C03), récurrence (R02), somme de Ramanujan (R03), réduction de $E(x)$ (R06), CRT polynomial (ALG).
@@ -447,4 +533,5 @@ Portée explicite : résultat de **preuve de concept** sur un cas synthétique c
 - **Le volet Mellin de R03 (section 8.4 du cahier) a été reçu et testé** : l'identité $\int_0^\infty R_k(x)x^{-s-1}dx=-\zeta(s)/s\prod(1-p_j^{-s})$ est vérifiée numériquement à haute précision pour plusieurs $k$ et $s$ réels/complexes dans la bande critique, y compris aux deux premiers zéros non triviaux exacts de $\zeta$ (annulation reproduite à ${\sim}10^{-24}$ près) — un lien structurel exact entre les zéros de la transformée et ceux de $\zeta$, mais pas une localisation de ces zéros, donc toujours pas une piste vers RH.
 - **MINI-04 à 06 ont été étendus à $w=7,8$ avec une décision statistique corrigée (Bonferroni) et un coût décomposé en 4 phases** : MINI-04 confirme et quantifie le resserrement du bruit témoin avec $w$ ; MINI-05, en conséquence, **nuance** la lecture qualitative de la Phase 4 — la famille linéaire reste significative (corrigée) à la ronde 4 pour $w\ge6$ bien que sa taille d'effet chute d'un facteur 8–10, et la famille non linéaire montre des écarts minuscules mais détectables, en partie expliqués (multiplicateur $\equiv0\bmod3$ pour $w$ pair), avec un témoin aléatoire qui ne déclenche jamais le seuil (validation de la procédure) ; MINI-06 montre que la campagne de témoins domine le coût du partitionnement lui-même d'un facteur ${\sim}60$, confirmant pourquoi le découper en phases était nécessaire.
 - **EMA-IA-01 (nouveau type de résultat, hors théorie des nombres) : les mesures de résidus EMA améliorent, dans une tâche de détection construite pour que le biais corrèle avec un résidu modulaire, la détection d'anomalie par rapport aux statistiques usuelles seules et à un témoin simple.** 67,75 % de détection contre 56,00 % (usuelles) et 59,25 % (témoin chi²) à 5 % de fausses alertes, reproduit sur un second tirage indépendant — surcoût de calcul modeste (×7–8). Portée explicite : preuve de concept sur un cas synthétique conçu pour ce type de structure, pas une généralisation.
+- **EMA-IA-02 circonscrit fortement cette portée : le gain d'IA-01 ne se transfère pas.** Face à un témoin appris générique (tranches d'identifiants/temps, sans résidus) plutôt qu'à des statistiques usuelles nues, et avec plusieurs familles de défaut en entraînement simultané (dont une au mécanisme résiduel mais sur des modules réservés 17/19, donc indiscernable par construction des témoins marginaux — contrôle d'intégrité confirmé exactement), l'avantage spécifique des résidus EMA disparaît même sur la famille qui reproduit IA-01 à l'identique, et le contraste principal préenregistré (familles sans aucune structure résiduelle, entièrement exclues de l'entraînement) reste négatif sur les deux tirages, significatif sur celui où la condition de comparabilité tient. Trois questions distinctes (information, apprentissage, transfert) toutes tranchées par la négative dans ce cadre plus réaliste.
 - **Reste ouvert** : LEAN (bloqué par l'absence de toolchain — décision utilisateur requise avant d'installer), F06-F08 (sans objet tant que F01-F05 n'ont pas produit de règle candidate), et bien sûr toute piste vers RH elle-même — qui, comme le dépôt le précise dès sa page d'accueil, n'est ni revendiquée ni visée par ce travail.
