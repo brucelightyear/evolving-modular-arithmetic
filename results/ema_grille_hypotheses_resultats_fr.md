@@ -52,6 +52,23 @@
 | F07 | Profil de coût selon la taille binaire $b$, 8 à 64 bits. | Non entrepris (dépend de F06). | ⛔ Bloqué (sans objet) | — |
 | F08 | Rejeu du protocole par une implémentation indépendante, facteurs masqués. | Non entrepris (dépend d'une règle candidate issue de F04/F06). | ⛔ Bloqué (sans objet) | — |
 
+## 5 · EMA-SHA — trajectoires et modèle miniature
+
+| ID | Hypothèse / question | Résultat | Statut | Rapport |
+|---|---|---|---|---|
+| MINI-01 | V de Cramér (modules 2,3,5,7,11) aux rondes 1,2,4,8 sur le modèle miniature reconstruit, avec témoins par permutation. | Reproduit ; dépendance résiduelle comparable au bruit témoin dès peu de rondes. | ✅ Vérifié (modèle reconstruit) | Phase 3 |
+| MINI-02 | Dépendance dimension isolée vs couples de dimensions. | Mesuré avec effectifs par classe et témoins de même occupation. | ✅ Vérifié | Phase 3 |
+| MINI-03 | Même propriété de diffusion en binaire vs en résidus, à information comparable. | Diffusion binaire parfaite dès 1 ronde pour ce choix de S-box ; résidus mod 3,5,7,11 ≈ comportement d'une permutation aléatoire générique — aucun avantage spécifique d'EMA identifié. | ⚠️ Négatif/nuancé | Phase 3 |
+| MINI-04 | Robustesse du comportement selon la taille des mots ($w=3..6$ bits). | Comportement qualitatif identique à chaque taille ; coût négligeable jusqu'à $w=6$. | ✅ Vérifié | Phase 4 |
+| MINI-04 (suite) | Même question, étendue à $w=7,8$ ; intervalle témoin à 95 % et écart au témoin de même taille. | Comportement toujours stable ; l'intervalle témoin se resserre nettement avec $w$ (ex. $p=7$ : largeur 0,082→0,038 de $w=4$ à $w=8$) — ce resserrement explique les détections de MINI-05 (suite) à grand $w$. | ✅ Vérifié | Phase 4 (suite) |
+| MINI-05 | Comparaison de familles (S-box non linéaire / rotation+XOR linéaire / permutation aléatoire témoin), $w=4$. | Famille linéaire : dépendance résiduelle forte et détectable dès la ronde 1 (spécifique à l'absence de mélange non linéaire), dissipée à la ronde 4. | ✅ Vérifié (propriété isolée) | Phase 4 |
+| MINI-05 (suite) | Même question à $w=6,7,8$, avec décision corrigée (Bonferroni, $m=5$) et témoin séparé de la calibration. | **Nuance la Phase 4** : à $w\ge6$, la famille linéaire reste significative (corrigée) à la ronde 4 sur la plupart des modules, mais sa taille d'effet chute d'un facteur 8–10. La famille non linéaire montre des écarts significatifs mais minuscules (0,01–0,03) sur 21/60 combinaisons, en partie expliqués ($\mathrm{odd\_mult}\equiv0\bmod3$ pour $w$ pair) et en partie attribuables au resserrement de MINI-04 (suite). Le témoin aléatoire ne déclenche jamais le seuil (validation de la procédure). | ⚠️ Négatif/nuancé | Phase 4 (suite) |
+| MINI-06 | Coût du partitionnement selon $N$ et le module. | Coût $O(N)$ confirmé, indépendant du module testé. | ✅ Vérifié | Phase 4 |
+| MINI-06 (suite) | Même question, coût décomposé en 4 phases chronométrées séparément (génération, résidus, contingence, témoins), mémoire mesurée. | La campagne de témoins domine le coût total d'un facteur ${\sim}60$ (2,01 s contre 0,034 s pour le partitionnement lui-même) ; $O(N)$ et absence de dépendance à $p$ confirmés indépendamment, cohérent avec la lecture du code (`Counter`, pas de tableau dense $p\times p$). | ✅ Vérifié | Phase 4 (suite) |
+| TRACE-02 | Description des 64 rondes d'une trajectoire SHA-256 reconstruite (couverture des résidus, répétitions). | Rondes 0–4 identiques (octet différent hors du mot utilisé), transition à la ronde 5. | ✅ Vérifié (modèle reconstruit) | Phase 4 |
+| TRACE-03 | Glissement/« pas constant » sur un triplet d'entrées consécutives. | Transition brutale ronde 5 (43/44 modules), structure perdue dès la ronde 6. Observation sur **un seul** triplet. | ✅ Vérifié (anecdote unique) | Phase 4 |
+| TRACE-04 | La transition de TRACE-02/03 est-elle stable, et la ronde de divergence est-elle prédictible exactement ? | **1000 essais aléatoires** : ronde de divergence = $\lfloor b/4\rfloor+1$ sans contre-exemple (identité structurelle) ; perte de structure exactement 1 ronde après dans 93,8 % des cas. | ✅ Vérifié (1000 essais, remplace l'anecdote) | Phase 4 (suite) |
+
 ## 6 · Preuves formelles, extension algébrique, validation indépendante
 
 | ID | Hypothèse / question | Résultat | Statut | Rapport |
@@ -76,12 +93,12 @@
 
 | Statut | Nombre d'items |
 |---|---|
-| ✅ Démontré / Vérifié | 14 |
-| ⚠️ Négatif ou nuancé (honnête, documenté) | 7 |
+| ✅ Démontré / Vérifié | 24 |
+| ⚠️ Négatif ou nuancé (honnête, documenté) | 9 |
 | 🔢 Numérique sans borne revendiquée | 3 |
 | ⛔ Bloqué / — sans objet | 4 |
-| **Total** | **28** |
+| **Total** | **40** |
 
-**Lecture d'ensemble.** Sur les 28 items du programme, aucun ne constitue un résultat nouveau en théorie des nombres (conclusion de REV) ; la valeur du travail est dans la vérification systématique — exhaustive quand c'était possible, statistiquement puissante sinon (F02, R03-Mellin, EMA-IA-01, EMA-IA-02) — et dans la mise en évidence honnête des limites plutôt que leur dissimulation (C01, C04, C05, F02–F05, R05, EMA-IA-02). **EMA-IA-01 et EMA-IA-02 sont les premiers items du programme qui sortent du registre « reformulation/vérification d'un fait classique » : un usage pratique mesuré (pas prouvé) des mesures de résidus, hors théorie des nombres elle-même — IA-01 en trouve un bénéfice circonscrit, IA-02 montre qu'il ne se transfère pas dès que le cadre devient plus réaliste (base de comparaison plus juste, défauts multiples, famille de défaut inédite).**
+**Lecture d'ensemble.** Sur les 40 items du programme, aucun ne constitue un résultat nouveau en théorie des nombres (conclusion de REV) ; la valeur du travail est dans la vérification systématique — exhaustive quand c'était possible, statistiquement puissante sinon (TRACE-04, F02, R03-Mellin, MINI-05 suite, EMA-IA-01, EMA-IA-02) — et dans la mise en évidence honnête des limites plutôt que leur dissimulation (C01, C04, C05, F02–F05, MINI-03, MINI-05 suite, R05, EMA-IA-02). **EMA-IA-01 et EMA-IA-02 sont les premiers items du programme qui sortent du registre « reformulation/vérification d'un fait classique » : un usage pratique mesuré (pas prouvé) des mesures de résidus, hors théorie des nombres elle-même — IA-01 en trouve un bénéfice circonscrit, IA-02 montre qu'il ne se transfère pas dès que le cadre devient plus réaliste (base de comparaison plus juste, défauts multiples, famille de défaut inédite).**
 
-**Ce qui reste ouvert** : LEAN (décision utilisateur requise), F06–F08 (sans objet tant qu'aucune règle candidate n'émerge). R05 (étendu à $k=14$), le volet Mellin de R03 ont tous deux été traités avec leur limite numérique caractérisée explicitement plutôt que masquée — mur de précision flottante (R05), degré de quadrature insuffisant près d'un zéro exact (Mellin) ; aucun ne porte sur RH. EMA-IA-02 referme, plutôt qu'il n'ouvre, la piste de détection d'anomalie : le gain d'IA-01 ne s'est pas transféré, et rien dans ce dispositif n'indique qu'une extension (plus de familles, plus d'échelle) changerait la conclusion sans un changement de méthode (un témoin spécifiquement adapté à chaque type de structure, plutôt qu'un seul modèle à capacité partagée).
+**Ce qui reste ouvert** : LEAN (décision utilisateur requise), F06–F08 (sans objet tant qu'aucune règle candidate n'émerge). R05 (étendu à $k=14$), le volet Mellin de R03 et MINI-04–06 (étendus à $w=7,8$) ont tous été traités avec leur limite numérique ou statistique caractérisée explicitement plutôt que masquée — mur de précision flottante (R05), degré de quadrature insuffisant près d'un zéro exact (Mellin), correction des comparaisons multiples et resserrement du bruit avec la taille du domaine (MINI-05 suite) ; aucun ne porte sur RH. EMA-IA-02 referme, plutôt qu'il n'ouvre, la piste de détection d'anomalie : le gain d'IA-01 ne s'est pas transféré, et rien dans ce dispositif n'indique qu'une extension (plus de familles, plus d'échelle) changerait la conclusion sans un changement de méthode (un témoin spécifiquement adapté à chaque type de structure, plutôt qu'un seul modèle à capacité partagée).

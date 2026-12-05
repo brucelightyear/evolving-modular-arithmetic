@@ -52,6 +52,23 @@
 | F07 | Cost profile by binary size $b$, 8 to 64 bits. | Not undertaken (depends on F06). | ⛔ Blocked (not applicable) | — |
 | F08 | Replay of the protocol by an independent implementation, factors masked. | Not undertaken (depends on a candidate rule from F04/F06). | ⛔ Blocked (not applicable) | — |
 
+## 5 · EMA-SHA — trajectories and miniature model
+
+| ID | Hypothesis / question | Result | Status | Report |
+|---|---|---|---|---|
+| MINI-01 | Cramér's V (moduli 2,3,5,7,11) at rounds 1,2,4,8 on the reconstructed miniature model, with permutation controls. | Reproduced; residual dependency comparable to the control noise after only a few rounds. | ✅ Verified (reconstructed model) | Phase 3 |
+| MINI-02 | Isolated-dimension vs pairs-of-dimensions dependency. | Measured with per-class counts and controls of the same occupancy. | ✅ Verified | Phase 3 |
+| MINI-03 | Same diffusion property in binary vs in residues, at comparable information. | Perfect binary diffusion from 1 round for this S-box choice; residues mod 3,5,7,11 ≈ behavior of a generic random permutation — no specific advantage of EMA identified. | ⚠️ Negative/qualified | Phase 3 |
+| MINI-04 | Robustness of the behavior by word size ($w=3..6$ bits). | Qualitative behavior identical at every size; negligible cost up to $w=6$. | ✅ Verified | Phase 4 |
+| MINI-04 (continued) | Same question, extended to $w=7,8$; 95% control interval and gap vs same-size control. | Behavior still stable; the control interval tightens markedly with $w$ (e.g. $p=7$: width 0.082→0.038 from $w=4$ to $w=8$) — this tightening explains the MINI-05 (continued) detections at large $w$. | ✅ Verified | Phase 4 (continued) |
+| MINI-05 | Comparison of families (nonlinear S-box / linear rotation+XOR / random control permutation), $w=4$. | Linear family: strong, detectable residual dependency from round 1 (specific to the absence of nonlinear mixing), dissipated by round 4. | ✅ Verified (isolated property) | Phase 4 |
+| MINI-05 (continued) | Same question at $w=6,7,8$, with corrected decision (Bonferroni, $m=5$) and a control separate from the calibration. | **Qualifies Phase 4**: at $w\ge6$, the linear family stays significant (corrected) at round 4 on most moduli, but its effect size drops by a factor 8–10. The nonlinear family shows significant but tiny gaps (0.01–0.03) on 21/60 combinations, partly explained ($\mathrm{odd\_mult}\equiv0\bmod3$ for even $w$) and partly attributable to the MINI-04 (continued) tightening. The random control never trips the threshold (validation of the procedure). | ⚠️ Negative/qualified | Phase 4 (continued) |
+| MINI-06 | Partitioning cost by $N$ and modulus. | $O(N)$ cost confirmed, independent of the tested modulus. | ✅ Verified | Phase 4 |
+| MINI-06 (continued) | Same question, cost decomposed into 4 separately timed phases (generation, residues, contingency, controls), memory measured. | The control campaign dominates the total cost by a factor ${\sim}60$ (2.01 s vs 0.034 s for the partitioning itself); $O(N)$ and the absence of dependence on $p$ confirmed independently, consistent with reading the code (`Counter`, no dense $p\times p$ array). | ✅ Verified | Phase 4 (continued) |
+| TRACE-02 | Description of the 64 rounds of a reconstructed SHA-256 trajectory (residue coverage, repetitions). | Rounds 0–4 identical (differing byte outside the word in use), transition at round 5. | ✅ Verified (reconstructed model) | Phase 4 |
+| TRACE-03 | Slide / "constant step" on a triplet of consecutive inputs. | Abrupt transition at round 5 (43/44 moduli), structure lost from round 6. Observation on **one** triplet. | ✅ Verified (single anecdote) | Phase 4 |
+| TRACE-04 | Is the TRACE-02/03 transition stable, and is the round of divergence predictable exactly? | **1000 random trials**: round of divergence = $\lfloor b/4\rfloor+1$ with no counterexample (structural identity); loss of structure exactly 1 round later in 93.8% of cases. | ✅ Verified (1000 trials, replaces the anecdote) | Phase 4 (continued) |
+
 ## 6 · Formal proofs, algebraic extension, independent validation
 
 | ID | Hypothesis / question | Result | Status | Report |
@@ -76,12 +93,12 @@
 
 | Status | Number of items |
 |---|---|
-| ✅ Proved / Verified | 14 |
-| ⚠️ Negative or qualified (honest, documented) | 7 |
+| ✅ Proved / Verified | 24 |
+| ⚠️ Negative or qualified (honest, documented) | 9 |
 | 🔢 Numerical, no claimed bound | 3 |
 | ⛔ Blocked / — not applicable | 4 |
-| **Total** | **28** |
+| **Total** | **40** |
 
-**Overall reading.** Across the 28 items of the program, none constitutes a new result in number theory (the conclusion of REV); the value of the work lies in the systematic verification — exhaustive where possible, statistically powerful otherwise (F02, R03-Mellin, EMA-IA-01, EMA-IA-02) — and in the honest exposure of the limits rather than their concealment (C01, C04, C05, F02–F05, R05, EMA-IA-02). **EMA-IA-01 and EMA-IA-02 are the first items of the program that step outside the "reformulation/verification of a classical fact" register: a measured (not proved) practical use of the residue measures, outside number theory itself — IA-01 finds a circumscribed benefit, IA-02 shows it does not transfer as soon as the setting becomes more realistic (a fairer comparison baseline, multiple defects, a novel defect family).**
+**Overall reading.** Across the 40 items of the program, none constitutes a new result in number theory (the conclusion of REV); the value of the work lies in the systematic verification — exhaustive where possible, statistically powerful otherwise (TRACE-04, F02, R03-Mellin, MINI-05 continued, EMA-IA-01, EMA-IA-02) — and in the honest exposure of the limits rather than their concealment (C01, C04, C05, F02–F05, MINI-03, MINI-05 continued, R05, EMA-IA-02). **EMA-IA-01 and EMA-IA-02 are the first items of the program that step outside the "reformulation/verification of a classical fact" register: a measured (not proved) practical use of the residue measures, outside number theory itself — IA-01 finds a circumscribed benefit, IA-02 shows it does not transfer as soon as the setting becomes more realistic (a fairer comparison baseline, multiple defects, a novel defect family).**
 
-**What remains open:** LEAN (user decision required), F06–F08 (not applicable as long as no candidate rule emerges). R05 (extended to $k=14$) and the Mellin strand of R03 were both handled with their numerical limit characterized explicitly rather than masked — floating-point precision wall (R05), insufficient quadrature degree near an exact zero (Mellin); neither bears on RH. EMA-IA-02 closes, rather than opens, the anomaly-detection track: the IA-01 gain did not transfer, and nothing in this setup suggests that an extension (more families, more scale) would change the conclusion without a change of method (a control specifically tailored to each type of structure, rather than a single shared-capacity model).
+**What remains open:** LEAN (user decision required), F06–F08 (not applicable as long as no candidate rule emerges). R05 (extended to $k=14$), the Mellin strand of R03 and MINI-04–06 (extended to $w=7,8$) were all handled with their numerical or statistical limit characterized explicitly rather than masked — floating-point precision wall (R05), insufficient quadrature degree near an exact zero (Mellin), multiple-comparison correction and noise tightening with domain size (MINI-05 continued); none bears on RH. EMA-IA-02 closes, rather than opens, the anomaly-detection track: the IA-01 gain did not transfer, and nothing in this setup suggests that an extension (more families, more scale) would change the conclusion without a change of method (a control specifically tailored to each type of structure, rather than a single shared-capacity model).

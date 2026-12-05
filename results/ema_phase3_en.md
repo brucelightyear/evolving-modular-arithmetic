@@ -129,6 +129,30 @@ The anomaly on "square" is **not** an EMA signal: for $N=p^2$, the residue $N\bm
 
 **Conclusion.** In accordance with the exit clause foreseen by the program: **the observed signal is entirely explained by the sieve** (F03), and the only residual dependency detected (F02/F04, "square" category) is itself entirely explained by a number-theory fact prior to EMA (quadratic residues), not by the evolving modular framework itself. F05 confirms the classical picture: Fermat excels on close factors and squares, fails on far factors; Pollard rho is robust everywhere except (logically) on the prime controls; trial division on the EMA moduli helps only when a small factor is actually present — exactly like an ordinary sieve. **Documenting this equivalence is the result of this strand.**
 
+---
+
+## MINI-01 to MINI-03 · Miniature transformation (reconstructed model)
+
+**Caveat.** The original miniature-transformation script is not present in the repository (only an external archive link), so it was **reconstructed** from the program's description: an 8-bit state (two 4-bit words), 256 inputs, a miniature substitution–permutation network (fixed 4-bit S-box, nibble mixing), rounds 1, 2, 4, 8, and 500 random control permutations. The results below concern this reconstructed model, not any earlier script.
+
+**Method.** `src/exp_mini01_03_toy_transform.py`: Cramér's V between the input class and the output class after $r$ rounds, for each isolated prime modulus (MINI-01), each pair of moduli (MINI-02) and each individual bit (MINI-03), compared with the quantiles of 500 random permutations of the same size.
+
+```bash
+python src/exp_mini01_03_toy_transform.py --controls 500
+```
+
+SHA-256 of `src/exp_mini01_03_toy_transform.py`: `688f6525f934eb3f4312f565b4adb291577bcceac3185395fab824b02716cc76`.
+
+**MINI-01 result.** For $p=2$, $V=0$ **exactly** at rounds 1 and 2 (perfect independence between the input and output low-order bit), then $V$ stays small (≤0.047) at rounds 4 and 8, below the 50th percentile of the controls. For $p\in\{3,5,7,11\}$, $V$ stays at every round within the range of the 500 control permutations (between the 50th and 95th percentile), never markedly exceeding it — for these moduli the miniature model behaves, statistically, like a generic permutation.
+
+**MINI-02 result.** The pairs of moduli follow the same pattern: $V$ grows mechanically with the product $pq$ (more joint classes, a structurally higher Cramér's V), but stays systematically close to the 50th–95th percentile of the controls at each round, with no isolated anomaly.
+
+**MINI-03 result.** In binary representation, $V=0$ **exactly for all 8 bits simultaneously** at rounds 1 and 2 — a stronger property than what is observed through residues (where only $p=2$ reaches $V=0$): this precise choice of S-box gives, by construction, an exact balance (64/64/64/64 over the 256 inputs) between each input bit and each output bit after a single round. At rounds 4 and 8, the $V$ values rise slightly (up to 0.078) but stay below the 50th percentile of the controls. Redundant coordinate identified: bit 0 and the residue mod 2 carry exactly the same information; the residues mod 3, 5, 7, 11 have no direct equivalent in isolated bits.
+
+**Conclusion.** **Reproduced on the reconstructed model**, with a clear positive result for the binary representation on this choice of S-box (perfect bit-to-bit diffusion from a single round), and an "as good as a generic random permutation" behavior for the residues mod 3,5,7,11 — which is the sought result for a good diffuser, but indicates no specific advantage of the EMA framework over bits for THIS particular model. Reminder: these results concern a model reconstructed from the description, not the original script absent from the repository; MINI-04 to MINI-06 (word-size variation, families of transformations, cost) remain to be opened in phase 4.
+
+---
+
 ## Synthesis and next step
 
 - **C01**: the representation gain exists only combined with the right exploitation strategy (vectorization) — negative otherwise. Honest and qualified result.
@@ -136,5 +160,6 @@ The anomaly on "square" is **not** an EMA signal: for $N=p^2$, the residue $N\bm
 - **C05**: SPF frequency rule confirmed on a held-out interval, two measured gaps fully explained by classical effects (no open counterexample).
 - **C06**: demonstrator published and self-verified.
 - **F01–F05**: the program's own conclusion reached — the signal reduces to the sieve; the single residual anomaly (squares) is explained by quadratic residues, not by EMA.
+- **MINI-01–03**: on the reconstructed model, diffusion conforming to or better than a generic control permutation; no EMA-specific anomaly detected.
 
-Proposed next step (phase 4 of the program): R03 to R07 (spectrum, Möbius, Nyman–Beurling, counting bias, Nicolas's track), then Lean on the already-derived lemmas (C03 reflection, R02 recurrence) and the ALG extension independently.
+Proposed next step (phase 4 of the program): R03 to R07 (spectrum, Möbius, Nyman–Beurling, counting bias, Nicolas's track), finish MINI-04–06 and open TRACE-02/03 (reconstruction of SHA trajectories from the description), then Lean on the already-derived lemmas (C03 reflection, R02 recurrence) and the ALG extension independently.

@@ -48,6 +48,134 @@ Error due to the missing factors (fraction of $n$ where $\mu_5(n)\ne\mu(n)$): ri
 
 **Conclusion.** Truncation **destroys** the square-root cancellation (factor ~100 on the normalized maximum): full $\mu$ behaves, to order of magnitude, like the shuffled control (random-walk-type cancellation); $\mu_5$ has no zero mean and grows almost linearly. A clear result, which precisely quantifies the "error due to the missing factors" that was requested.
 
+---
+
+## MINI-04 to 06 · Variants of the miniature model
+
+**Method.** `src/exp_mini04_06_variants.py` (extends the phase 3 model).
+
+```bash
+python src/exp_mini04_06_variants.py
+```
+
+SHA-256: `4c6f473cfcdcb3ad4cb79cf9f6c6f5be02ce5016f0ae9736905efa9bfe5fd79b`.
+
+**MINI-04 (word size, $w=3..6$ bits per nibble, exhaustive domain $4^w$).** Same qualitative behavior at every size: $V=0$ exact for $p=2$, $V$ for $p\ge3$ close to or slightly below the 95th percentile of the controls, decreasing with the domain size (lower statistical noise over a larger domain). Exhaustive construction cost negligible up to $w=6$ (domain 4096, < 1.1 ms).
+
+**MINI-05 (families: nonlinear S-box / linear rotation+XOR / random control permutation).** Clear contrast from the first round: the **linear** family has $V=0.50$–$0.61$ for $p\in\{3,5,7,11\}$, well above the 95th control percentile (0.14–0.22) — a strong, detectable residual dependency, specific to the absence of nonlinear mixing. The nonlinear family stays within the control range from round 1. At round 4, the linear family falls back below the threshold (0.09–0.12): repeated rotation alone eventually scrambles this particular case enough.
+
+**MINI-06 (partitioning cost).** Time proportional to $N$ (256→4096→65536: ×16, ×16 in time, ~0.000015s→0.00023s→0.0032s), independent of the tested modulus $p$ — as expected ($O(N)$; the modulus only changes the size of the contingency table, negligible).
+
+**Conclusion.** MINI-04 confirms the robustness of the behavior across word sizes. MINI-05 explicitly isolates a **family-specific** property (nonlinear mixing), directly answering the question posed. MINI-06 confirms an expected linear cost, with no dependence on the modulus.
+
+---
+
+## MINI-04 to 06 (continued) · Extension to $w=7,8$, multiple-comparison correction, decomposed cost
+
+**Question.** As word size grows, do the dependencies observed in the residues stay specific to certain families of transformations, and what is the real cost of measuring them?
+
+**Prior check.** `python src/exp_mini04_06_variants.py` (no argument) was re-run before any extension: the source file has the same SHA-256 as the one cited above (`4c6f473c...fd79b`) and reproduces the report's figures exactly (e.g. $w=6$: construction 0.000890 s; MINI-05 linear round 1, $p=3..11$: $V=0.50$–$0.61$ vs control $0.14$–$0.22$). **No deviation to record.**
+
+**Method.** `src/exp_mini04_06_extended.py`, a new file that reuses **without modifying them** `make_sbox`, `round_fn_nonlinear`, `round_fn_linear`, `iterate`, `table_for_rounds` (from `exp_mini04_06_variants.py`) and `cramers_v`, `quantile` (from `exp_mini01_03_toy_transform.py`) — the definition of a round, of a word and of Cramér's V stays identical to Phase 4.
+
+```bash
+python src/exp_mini04_06_extended.py
+```
+
+SHA-256: `d34ed651d9cf16542027e0082ca0495420771d9828f266caa38e6d21b81ab5db`. Total runtime: 2 min 25 s.
+
+### MINI-04 extended ($w=3..8$, exhaustive domain $4^w$)
+
+Inputs always traversed exhaustively at each $w$; only the number of control permutations decreases (500 for $w\le5$, 300/150/80 for $w=6/7/8$ — fixed before execution, never adjusted after reading) to stay tractable. Both counts are reported separately on each line of the raw output.
+
+| $w$ | domain | $p$ | $V$ | control median | 95% empirical CI | gap vs same-size control |
+|---|---|---|---|---|---|---|
+| 7 | 16384 | 3 | 0.0025 | 0.0098 | [0.0042; 0.0187] | −0.0073 |
+| 7 | 16384 | 5 | 0.0256 | 0.0157 | [0.0098; 0.0214] | +0.0099 |
+| 8 | 65536 | 3 | 0.0317 | 0.0052 | [0.0021; 0.0086] | +0.0265 |
+| 8 | 65536 | 7 | 0.0204 | 0.0096 | [0.0075; 0.0113] | +0.0108 |
+
+($r=1$; full table in the raw output, 90 lines.) $w=3..6$ reproduce the behavior already described (no reproduction deviation). **New at $w=7,8$**: the number of occupied classes and joint cells stays always equal to $p$ and $p^2$ respectively (domain $\gg p$, as expected — reported for the record, never under-occupied on the tested domain); the 95% empirical control interval **tightens** markedly with $w$ (e.g. $p=7$, $r=1$: width $0.082$ at $w=4$ vs $0.038$ at $w=8$) — lower statistical noise over a larger domain, quantitatively confirming the qualitative observation of Phase 4. It is this tightening that makes detectable, at $w=7,8$, gaps that would stay invisible in the noise at $w\le6$ (developed below, MINI-05).
+
+### MINI-05 extended ($w=4,6,7,8$; control and calibration on separate seeds; corrected decision)
+
+A third family ("control permutation") implemented as a **tested** transformation: a fixed permutation (seed `WITNESS_SEED`+$w$) distinct from the calibration pool (seed `CONTROL_SEED`+$w$, 400/300/150/80 permutations depending on $w$) that builds the null envelope. Decision rule: a modulus is declared significant if $V_{\text{transform}} > $ percentile $99$ of the controls of the same $(w,r,\text{family})$ — explicit Bonferroni correction for $m=5$ moduli tested simultaneously (per-test threshold $\alpha=0.05/5=0.01$).
+
+**Primary observation (linear family, round 1 → round 4), by size:**
+
+| $w$ | round 1 (all $p\ge3$) | round 4 |
+|---|---|---|
+| 4 | significant, $V=0.42$–$0.61$ | **not significant** for any $p$ (effect $\le0.004$–$0.08$) |
+| 6 | significant, $V=0.42$–$0.65$ | **significant for $p=3,5,7$** ($V=0.06$–$0.08$), not for $p=11$ |
+| 7 | significant, $V=0.25$–$0.52$ | **significant for $p=3,5,7,11$** ($V=0.06$–$0.47$) |
+| 8 | significant, $V=0.35$–$0.61$ | **significant for $p=3,5,7,11$** ($V=0.04$–$0.12$) |
+
+**Result contradicting the qualitative reading of Phase 4 ($w=4$ only):** at $w\ge6$, the linear family's effect stays **statistically significant after correction** at round 4 on most moduli — contrary to the statement "falls back below the threshold." But its **size** drops by a factor $\sim8$–$10$ between round 1 and round 4 at each $w$ (e.g. $w=8$, $p=3$: $0.50\to0.06$): significance and effect size diverge clearly — exactly the distinction requested. Repeated rotation alone therefore strongly reduces, without ever completely erasing on this domain, the residual dependency of a family with no nonlinear mixing.
+
+**Nonlinear family, unexpected gaps and their explanation.** Of the 60 combinations tested ($4w\times3r\times5p$), 21 are flagged significant after correction — far more than the $\sim1\,\%$ expected by construction. Part of this is exactly explainable: `make_sbox` uses `odd_mult=2^w-1` as multiplier; for **even** $w$ (4, 6, 8), $2^w\equiv1\pmod3$ hence $2^w-1\equiv0\pmod3$ — the multiplier degenerates modulo 3, which explains the recurrence of modulus $p=3$ at every even $w$ tested (absent at $w=7$, odd, where $127\equiv1\pmod3$). The other gaps (moduli 5, 7, 11, especially at $w=7,8$) do not follow this simple rule; their size always stays small (0.01–0.03, an order of magnitude below the linear family) — consistent with genuine tiny residual biases becoming detectable as the null-hypothesis noise tightens on a large domain (cf. MINI-04), rather than with a flaw in the procedure.
+
+**Validation of the procedure: the control family never trips the threshold.** Over its 60 tested combinations, the fixed random permutation is never declared significant — the expected behavior of a transformation with no structure, confirming that the corrected rule does not produce an excess of false positives.
+
+### MINI-06 extended (cost decomposed into 4 phases, $w=8$ fixed, $r=2$, $p=7$)
+
+1 untimed warm-up + 5 timed repetitions per phase; memory = `tracemalloc` peak (Python allocations, **not** the process RSS — method stated explicitly, since there is no direct equivalent of `resource.getrusage` on this Windows platform).
+
+| Phase | median | range (max−min over 5) | peak memory |
+|---|---|---|---|
+| 1. state generation | 0.0277 s | 0.0109 s | 2.65 MB |
+| 2. conversion to residues | 0.0035 s | 0.0001 s | 1.12 MB |
+| 3. contingency table | 0.0031 s | 0.0007 s | 4.1 kB |
+| 4. control campaign ($n=60$) | **2.009 s** | 1.002 s | 37.8 MB |
+
+**The control campaign dominates the total cost by a factor ${\sim}60$** (2.009 s vs 0.034 s for the 3 partitioning phases combined) — exactly the risk the decomposition was meant to expose: an undecomposed measurement would have entirely masked the cost of the partitioning itself behind that of the statistical calibration.
+
+Variation of $N$ at **fixed** $w=8$ (reproducible selection rule: states = `range(N)`, phases 1–3 only): $0.00182\text{s}\to0.00366\text{s}\to0.00744\text{s}\to0.01539\text{s}\to0.03013\text{s}$ for $N=4096\to65536$ — time per input **constant** ($4.4$–$4.7\times10^{-7}$ s), confirming $O(N)$. Variation of $p$ at **fixed** $N=65536$ (phases 2+3): $0.0067$–$0.0073$ s, **flat** over $p\in\{2,3,5,7,11\}$. Reading the code: `cramers_v` builds the table via `collections.Counter` (a sparse dictionary allocated according to the pairs actually observed), never a dense $p\times p$ array — the measurement confirms the absence of dependence on the modulus.
+
+**Conclusion.**
+- **MINI-04**: confirmed and refined — the behavior stays qualitatively stable from $w=3$ to $8$; the measured tightening of the control interval with $w$ directly explains why MINI-05 detects, at large $w$, effects invisible at $w\le4$. ✅ Verified.
+- **MINI-05**: **qualified result, partially contradicting Phase 4** — the linear family's effect stays significant (after correction) at round 4 for $w\ge6$, but its size drops by a factor $8$–$10$; the nonlinear family shows significant but tiny gaps, partly explained (multiplier $\equiv0\bmod3$ at even $w$) and partly attributable to the statistical power growing with $w$ rather than to a mixing flaw. ⚠️ Negative/qualified (honest).
+- **MINI-06**: confirmed and quantified — cost $O(N)$, independent of $p$, and the cost of the control campaign dominates the partitioning cost by a factor ${\sim}60$ in the configuration tested. ✅ Verified.
+
+---
+
+## TRACE-02/03 · SHA-256 trajectories (reconstructed model)
+
+**Caveat.** Since the original CSV is not in the repository, the SHA-256 compression function was reimplemented to expose the working register `a` at each round (hashlib does not expose it), **verified against `hashlib.sha256`** on the final state of each trajectory. 3 synthetic inputs, 66 states per input (initial state + 64 rounds + feedback — not exactly the 67 states of the original CSV, whose precise composition is unknown), 44 moduli (the first 44 primes).
+
+```bash
+python src/exp_trace02_03_sha_trajectories.py
+```
+
+SHA-256: `482318ab2a7d1ed4705b3ec79e4046c2eaa1744f96e41a5bd47212cac9061111`.
+
+**Result.** Rounds 0 to 4: the 3 trajectories are **identical over the 44 moduli** (0/44 distinct) — expected, since the 3 inputs differ only by one byte located in a part of the block that enters the computation only after a few rounds. Round 5: abrupt transition to 43/44 distinct moduli **and** 43/44 with a "constant step" (arithmetic progression) — a particular sample of the same transient structure the original CSV describes (which observed it at its round 8 with the same 43/44 ratio). From round 6 on, the "constant step" falls back to 0–5/44 and stays there for the rest of the rounds tested (up to 65), while the number of distinct moduli stays high (35–43/44) — full diffusion reached faster than in the original example (which lost its structure only at its round 9).
+
+**Conclusion.** **Qualitatively reproduces** the central phenomenon described by the program (abrupt appearance of distinction then rapid disappearance of the arithmetic structure), on a reconstructed and verified model, with round numbers and inputs different from the original (document unavailable).
+
+---
+
+## TRACE-04 · Statistical deepening (beyond the single anecdote)
+
+**Question.** TRACE-02/03 rests on only **one** input triplet. Is the abrupt transition observed (divergence, then rapid loss of the "constant step" structure) a stable property, or an artifact of that precise triplet? And can one, in addition, predict **exactly** the round of divergence from the position of the differing byte?
+
+**Data.** 1000 random triplets (seed fixed for reproducibility), each: a random 40-byte base message, and one byte at a random position $b\in[0,40)$ replaced by a 3-term integer arithmetic progression (random step, with no modulo-256 wraparound, to isolate the effect of nonlinear mixing from any wraparound artifact).
+
+**Method.** `src/exp_trace04_diffusion_onset.py`, reuses `compress_with_trace`/`sha256_block` from TRACE-02/03 without modifying them.
+
+```bash
+python src/exp_trace04_diffusion_onset.py --trials 1000
+```
+
+SHA-256: `40fd3b8ab7e4da8d9d803eecf232a515fbd16299f08fe48184fac48e6d121d58`.
+
+**Result.**
+1. **Exact prediction verified with no counterexample over 1000 trials**: the round of first divergence of register `a` is exactly $\lfloor b/4\rfloor+1$ (index of the message word containing the byte, shifted by 1 for the initial state). This follows directly from the structure of the compression function (round $t$ uses only $w[t]$ and the previous round's registers) and is not a statistical trend but a verifiable identity.
+2. **Distribution of the delay before loss of structure** (round at which the number of "constant-step" moduli drops to ≤10% of 44, counted from the round of divergence): **93.8% of trials lose the structure exactly 1 round after divergence** (938/1000), 5.3% at the round of divergence itself, 0.9% two rounds after. Mean 0.96, median 1, standard deviation 0.25.
+
+**Conclusion.** **Confirms and quantifies** what TRACE-02/03 only illustrated on one case: it is not an artifact of the original triplet — it is a stable, tightly concentrated property (loss of structure in 1 round in >9 of 10 cases), and the round of divergence itself is predictable exactly, not merely observable after the fact.
+
+---
+
 ## R03 · Axis C, spectrum and scale changes
 
 **Question.** Does the discrete spectrum of the free-position indicator correspond exactly to the Ramanujan sum $c_{P_k}(k')=\sum_{d\mid\gcd(k',P_k)}d\,\mu(P_k/d)$, and which frequencies dominate?
@@ -398,10 +526,12 @@ Explicit scope: synthetic benchmark, four families built to isolate precise stru
 
 - **Everything that could be proved was proved**: reflection (C03), recurrence (R02), Ramanujan sum (R03), reduction of $E(x)$ (R06), polynomial CRT (ALG).
 - **Everything that could be verified exhaustively on a finite domain was**, with systematic independent control (sieve, Legendre, hashlib, double quadrature).
-- **The limits were documented explicitly**, not masked: representation cost without gain (naive C01), wheel break-even threshold (C04), explained biases (C05, F02/F04), signal reducible to the sieve (F01-F05), numerical ill-conditioning (R05), quadrature-degree limit near the exact zeros of zeta (Mellin in R03).
+- **The limits were documented explicitly**, not masked: representation cost without gain (naive C01), wheel break-even threshold (C04), explained biases (C05, F02/F04), signal reducible to the sieve (F01-F05), numerical ill-conditioning (R05), quadrature-degree limit near the exact zeros of zeta (Mellin in R03), significance growing with the domain at near-unchanged effect size (MINI-05 continued).
 - **The reproducible laboratory (LAB) is in place**: one command (`python src/lab.py`) replays a positive result, a counterexample search, a CPU reference, and a GPU trial, with full JSON export (`results/lab_run.json`).
 - **R05 was extended from $k=6$ to $k=14$** (16,384 divisors) with a numerically robust method (direct least squares by SVD, without normal equations): the optimized distance keeps decreasing steadily, the imposed distance (Möbius) does not — but this basis (divisors of a primorial) is not the classical Báez-Duarte sequence, so this result does not bear on RH. The floating-point precision wall ($\mathrm{cond}(A)\approx10^{16}$) is now characterized explicitly: reached as early as $k=5$ (not $k=12$), flat thereafter, confirmed by a second independent rank threshold — pushing further would bring nothing without extended precision.
+- **TRACE was deepened (TRACE-04)**: 1000 random trials replace the single anecdote of TRACE-02/03 — the round of divergence is predicted exactly, and the loss of structure occurs 1 round later in 93.8% of cases (a tight distribution, not an isolated point).
 - **The Mellin strand of R03 (section 8.4 of the notebook) was received and tested**: the identity $\int_0^\infty R_k(x)x^{-s-1}dx=-\zeta(s)/s\prod(1-p_j^{-s})$ is verified numerically to high precision for several $k$ and real/complex $s$ in the critical band, including at the first two exact non-trivial zeros of $\zeta$ (cancellation reproduced to ${\sim}10^{-24}$) — an exact structural link between the zeros of the transform and those of $\zeta$, but not a localization of those zeros, so still not a track toward RH.
+- **MINI-04 to 06 were extended to $w=7,8$ with a corrected statistical decision (Bonferroni) and a cost decomposed into 4 phases**: MINI-04 confirms and quantifies the tightening of the control noise with $w$; MINI-05, as a consequence, **qualifies** the qualitative reading of Phase 4 — the linear family stays significant (corrected) at round 4 for $w\ge6$ although its effect size drops by a factor 8–10, and the nonlinear family shows tiny but detectable gaps, partly explained (multiplier $\equiv0\bmod3$ for even $w$), with a random control that never trips the threshold (validation of the procedure); MINI-06 shows that the control campaign dominates the cost of the partitioning itself by a factor ${\sim}60$, confirming why decomposing it into phases was necessary.
 - **EMA-IA-01 (a new type of result, outside number theory): the EMA residue measures improve, in a detection task built so that the bias correlates with a modular residue, anomaly detection relative to the usual statistics alone and to a simple control.** 67.75% detection vs 56.00% (usual) and 59.25% (chi² control) at 5% false-alarm rate, reproduced on a second independent draw — modest compute overhead (×7–8). Explicit scope: proof of concept on a synthetic case designed for this type of structure, not a generalization.
 - **EMA-IA-02 strongly circumscribes this scope: the IA-01 gain does not transfer.** Against a generic learned control (id/time slices, no residues) rather than bare usual statistics, and with several defect families in simultaneous training (including one with a residual mechanism but on reserved moduli 17/19, hence indistinguishable by construction from the marginal controls — integrity control confirmed exactly), the specific advantage of the EMA residues disappears even on the family that reproduces IA-01 identically, and the pre-registered primary contrast (families with no residual structure at all, entirely excluded from training) stays negative on both draws, significant on the one where the comparability condition holds. Three distinct questions (information, learning, transfer) all settled in the negative in this more realistic setting.
 - **Remains open**: LEAN (blocked by the absence of a toolchain — user decision required before installing), F06-F08 (not applicable as long as F01-F05 produced no candidate rule), and of course any track toward RH itself — which, as the repository states from its home page, is neither claimed nor targeted by this work.

@@ -66,4 +66,4 @@ Le maximum $\max_x\lvert R_{k+1}(x)\rvert$ croît avec $k$ (0,667 → 0,933 → 
 - R02 établit une seconde identité exacte (prouvée, pas seulement vérifiée) reliant $R_{k+1}$ à $R_k$, archive ses cas extrêmes exacts de compensation et de renforcement sur six périodes complètes, et documente — sans la revendiquer comme théorème — une croissance empirique de $\max_x\lvert R_k(x)\rvert$ avec $k$.
 - Aucun contre-exemple rencontré dans cette phase.
 
-Prochaine étape proposée (phase 3 du programme) : C01 (comparaison des représentations), C04 (coût de la récursion — déjà amorcé par l'observation de C02 sur le coût croissant en bits), C05 (signature du complément), C06 (démonstrateur pédagogique), puis démarrage indépendant de F01–F05.
+Prochaine étape proposée (phase 3 du programme) : C01 (comparaison des représentations), C04 (coût de la récursion — déjà amorcé par l'observation de C02 sur le coût croissant en bits), C05 (signature du complément), C06 (démonstrateur pédagogique), puis démarrage indépendant de F01–F05 et MINI-01–03.

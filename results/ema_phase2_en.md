@@ -66,4 +66,4 @@ The maximum $\max_x\lvert R_{k+1}(x)\rvert$ grows with $k$ (0.667 → 0.933 → 
 - R02 establishes a second exact identity (proved, not merely verified) relating $R_{k+1}$ to $R_k$, archives its exact extreme cases of cancellation and reinforcement over six complete periods, and documents — without claiming it as a theorem — an empirical growth of $\max_x\lvert R_k(x)\rvert$ with $k$.
 - No counterexample encountered in this phase.
 
-Proposed next step (phase 3 of the program): C01 (comparison of representations), C04 (cost of recursion — already begun by C02's observation on the growing bit cost), C05 (complement signature), C06 (pedagogical demonstrator), then independent start of F01–F05.
+Proposed next step (phase 3 of the program): C01 (comparison of representations), C04 (cost of recursion — already begun by C02's observation on the growing bit cost), C05 (complement signature), C06 (pedagogical demonstrator), then independent start of F01–F05 and MINI-01–03.
